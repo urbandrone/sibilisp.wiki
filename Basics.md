@@ -5,13 +5,16 @@
 
 ## Comparison operators
 
-JavaScript supports comparing values via `==` and `===`. The two Sibilisp equivalents
-are the `(eq? .. )` & `(eql? .. )` macros.
+Several comparison operators are available for Sibilisp:
 
 | JavaScript         | Sibilisp          |
 |--------------------|-------------------|
-| `==`               | `(eq? ..)`        |
-| `===`              | `(eql? .. )`      |
+| `a == b`           | `(eq? a b)`       |
+| `a === b`          | `(eql? a b)`      |
+| `a < b`            | `(< a b)`         |
+| `a <= b`           | `(<= a b)`        |
+| `a > b`            | `(> a b)`         |
+| `a >= b`           | `(>= a b)`        |
 
 
 ## Conditionals
@@ -19,23 +22,28 @@ are the `(eq? .. )` & `(eql? .. )` macros.
 Sibilisp has several conditional macros for control flow. The following list gives a brief overview.
 
 #### Ternary operator
-`(ternary condition then else)`
+```lisp
+(ternary (eql? a b) "Yep" "Nope")
+```
 
 #### Cond
 ```lisp
-(cond (condition then)
-      (condition then)
-      :else else)
+(cond ((eql? a b) "a equals b")
+      ((eql? a c) "a equals c")
+      :else "a does not equal b or c")
 ```
 
 #### When
 ```lisp
-(when condition then)
+(when (eql? a b)
+  "a equals b")
 ```
 
 #### If
 ```lisp
-(if condition then else)
+(if (eql? a b)
+  "a equals b"
+  "a does not equal b")
 ```
 
 
@@ -62,9 +70,9 @@ variables. On top of that, Sibilant's `(var ..)` macro can be used.
 
 | JavaScript           | Sibilisp           |
 |----------------------|--------------------|
-| `const .. `          | `(defconstant .. )`|
-| `let .. `            | `(defvar .. )`     |
-| `var .. `            | `(var .. )`        |
+| `const a = 5`        | `(defconstant a 5)`|
+| `let a = 5`          | `(defvar a 5)`     |
+| `var a = 5`          | `(var a 5)`        |
 
 
 ## Types
@@ -88,6 +96,30 @@ Below you'll find a table of all types that Sibilisp supports.
 | Map		| `new Map([['a', 1]])`	 | `(dict 'a 1)`	 |
 | Set		| `new Set([1, 2, 3])`	 | --			 |
 
+#### Type checking
+
+All listed types have built-in type checking macros, that end with a question mark.
+
+> All type checking macros accept multiple values.
+
+| JavaScript                                  | Sibilisp                           |
+|---------------------------------------------|------------------------------------|
+| `a === null`                                | `(nil? a)`                         |
+| `a === undefined`                           | `(void? a)`                        |
+| `Number.isNaN(a)`                           | `(nan? a)`                         |
+| `typeof a === 'string'`                     | `(string? a)`                      |
+| `typeof a === 'number' && !Number.isNaN(a)` | `(number? a)`                      |
+| `typeof a === 'function'`                   | `(function? a)`                    |
+| `Array.isArray(a)`                          | `(list? a)`                        |
+| `a != null && a.constructor === RegExp`     | `(regex? a)`                       |
+| `a != null && a.constructor === Object`     | `(hash? a)`                        |
+| `a != null && a.constructor === Map`        | `(dict? a)`                        |
+| `a != null && a.constructor === Date`       | `(date? a)`                        |
+| `a != null && a.constructor === Promise`    | `(future? a)`                      |
+| `a != null && a.constructor === GeneratorFunction` | `(generator? a)`            |
+| `a == null`                                 | `(nothing? a)`                     |
+| `a != null`                                 | `(exists? a)`                      |
+| `typeof a !== 'undefined'`                  | `(defined? a)`                     |
 
 #### Functions
 
