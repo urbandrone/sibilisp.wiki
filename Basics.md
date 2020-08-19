@@ -3,6 +3,8 @@
 
 
 
+# Language
+
 ## Comparison operators
 
 Several comparison operators are available for Sibilisp:
@@ -65,8 +67,14 @@ of the same let statement, while variables inside a `(let* .. )` can.
   (+ a b))
 ```
 
-Besides these, Sibilisp has a `(defconstant .. )` macro to define constants and `(defvar .. )` for defining `let`
-variables. On top of that, Sibilant's `(var ..)` macro can be used.
+Besides these, Sibilisp has a `(defconstant .. )` macro to define constants:
+
+```lisp
+(defconstant *base-url* "https://api.acme.com/news"
+             *newest-url* (+ *base-url* "/actual"))
+```
+
+There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `(var ..)` macro.
 
 | JavaScript           | Sibilisp           |
 |----------------------|--------------------|
@@ -75,7 +83,8 @@ variables. On top of that, Sibilant's `(var ..)` macro can be used.
 | `var a = 5`          | `(var a 5)`        |
 
 
-## Types
+
+# Types
 
 Below you'll find a table of all types that Sibilisp supports.
 
@@ -91,16 +100,16 @@ Below you'll find a table of all types that Sibilisp supports.
 | Object	| `{a: 1, b: 2}`   	 | `(hash a 1 b 2)`	 |
 | Function	| `function fn() { .. }` | `(defun fn () ..)`	 |
 | Lambda	| `(a) => a` 		 | `(lambda (a) a)` 	 |
+| Date          | `new Date(2020, 0, 1)` | `(date 2020 0 1)`     |
 | Promise	| `new Promise( .. )`	 | `(future ..)`	 |
 | Generator	| `function* fn() { .. }`| `(generator fn () ..)`|
 | Map		| `new Map([['a', 1]])`	 | `(dict 'a 1)`	 |
 | Set		| `new Set([1, 2, 3])`	 | --			 |
 
+
 #### Type checking
 
-All listed types have built-in type checking macros, that end with a question mark.
-
-> All type checking macros accept multiple values.
+All listed types have built-in type checking macros, that end with a question mark. All of them accept multiple values.
 
 | JavaScript                                  | Sibilisp                           |
 |---------------------------------------------|------------------------------------|
@@ -121,7 +130,10 @@ All listed types have built-in type checking macros, that end with a question ma
 | `a != null`                                 | `(exists? a)`                      |
 | `typeof a !== 'undefined'`                  | `(defined? a)`                     |
 
-#### Functions
+
+### Functions
+
+> Sibilisp does not support function hoisting!
 
 Functions are defined using the `(defun .. )` macro: 
 
@@ -129,21 +141,24 @@ Functions are defined using the `(defun .. )` macro:
 (defun reverse-string (str)
   (.join (.reverse (.split str "")) ""))
 ```
-Using the `(pipe .. )` macro (alias: `(|> .. )`), this can be made cleaner:
-```lisp
-(defun reverse-string (str)
-  (pipe (.split str "")
-        (.reverse)
-	(.join "")))
-```
-The resulting JavaScript looks - in either of both ways - (roughly) like this:
+
+The resulting JavaScript looks (roughly) like this:
 
 ```javascript
 const reverseString = function (str) {
   return str.split("").reverse().join("");
 };
 ```
-> Sibilisp does not support function hoisting!
+
+> Using the `(pipe .. )` macro (or it's alias `(|> .. )`), this can be made cleaner:
+> ```lisp
+> (defun reverse-string (str)
+>   (pipe (.split str "")
+>         (.reverse)
+>         (.join "")))
+> ```
+
+#### Function arguments
 
 Sibilisp's functions do support required and rest parameters, the same way JavaScript does.
 This means you can do this:
@@ -157,8 +172,8 @@ This means you can do this:
 (lift-list 1 2 3)            ; => (list 1 2 3)
 ```
 
-Also, argument destructuring is supported. Therefor, to destructure a `(hash .. )`
-object, it is possible to write something like this:
+Argument destructuring is supported, too. For example, to destructure a `(hash .. )`
+object, it is possible to do this:
 
 ```lisp
 (defun sum-a-b ({ a b })
@@ -202,7 +217,16 @@ Works equally:
 > (like `(#-> ..)`) as well that you can use. You can read more about
 > these in the [Sibilant docs](docs.sibilant.org) 
 
-#### Future (a. k. a. Promise)
+
+### Hash
+
+### Dict
+
+### Regex
+
+### Generator
+
+### Future
 
 Sibilisp provides special macros for creating and working with `Promise`s. In Sibilisp, promises are named `future`.
 
@@ -221,6 +245,19 @@ Usually, a future is created with the equally named macro:
 4.  `(future-any ...(.map values future-returning-function))`. 
 
 
+# Custom types
+
+### Tagged type constructors
+
+#### Methods
+
+### Tagged sum type constructors
+
+
+# Recursion
+
+
+# Import/Export
 
 
 ------
