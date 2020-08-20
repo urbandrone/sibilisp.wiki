@@ -297,6 +297,19 @@ Usually, a future is created with the equally named macro:
 
 # Recursion
 
+Recursion in Sibilisp is implemented on the concept of trampolines. However, Sibilisp does a lot
+to ease the creation and the usage of trampolines as good as it can.
+
+Trampolines are created with the help of the `(loop .. )` and `(recur .. )` macros:
+
+```lisp
+(defun find-parent-node (el css-selector)
+  (loop ((node (get el 'parent-node)))
+    (cond ((nil? node) el)
+          ((or (eql? node (get document 'document-element))
+               (.matches node css-selector)) node)
+          :else (recur (get node 'parent-node)))))
+```
 
 # Import/Export
 
