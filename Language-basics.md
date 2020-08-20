@@ -21,7 +21,8 @@ Several comparison operators are available for Sibilisp:
 
 ## Conditionals
 
-Sibilisp has several conditional macros for control flow. The following list gives a brief overview.
+Conditional macros are used for control flow in a program. The following list gives a brief overview
+about all conditional macros available in Sibilisp.
 
 #### Ternary operator
 ```lisp
@@ -70,17 +71,22 @@ of the same let statement, while variables inside a `(let* .. )` can.
 Besides these, Sibilisp has a `(defconstant .. )` macro to define constants:
 
 ```lisp
-(defconstant *base-url* "https://api.acme.com/news"
-             *newest-url* (+ *base-url* "/actual"))
+(defconstant *base-url* "https://api.acme.com/news")
 ```
 
 There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `(var ..)` macro.
 
 | JavaScript           | Sibilisp           |
 |----------------------|--------------------|
-| `const a = 5`        | `(defconstant a 5)`|
 | `let a = 5`          | `(defvar a 5)`     |
 | `var a = 5`          | `(var a 5)`        |
+
+> **TIP**
+>
+> The `(defconstant ..)`, `(defvar .. )` and `(var .. )` macros can be used to define
+> multiple variable/let/constant values at once. To do so, use the form
+> `(_MACRO_ ...[_NAME_ _VALUE_])`.
+
 
 
 
