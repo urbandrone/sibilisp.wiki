@@ -156,6 +156,8 @@ const reverseString = function (str) {
 };
 ```
 
+> **TIP**
+>
 > Using the `(pipe .. )` macro (or it's alias `(|> .. )`), this can be made cleaner:
 > ```lisp
 > (defun reverse-string (str)
@@ -219,12 +221,45 @@ Works equally:
                  (fn item (get b-list index))))
 ```
 
+> **TIP** 
+> 
 > Sibilant (and hence Sibilisp) provides other lambda macros 
 > (like `(#-> ..)`) as well that you can use. You can read more about
 > these in the [Sibilant docs](docs.sibilant.org) 
 
 
 ### Hash
+
+A `(hash)` in Sibilisp corresponds to a plain JavaScript `Object`. You can create and destructure hash values
+into variable values. Hash values can also be created as JSON-compatible structures, if you follow [the rules](https://tools.ietf.org/html/rfc8259):
+
+```lisp
+(defvar jdoe (hash 'name (list "John" "Doe")
+                   'user-id "ujd2...t"))
+
+(defvar { name user-id } jdoe)
+```
+
+This will (roughly) compile into:
+```js
+let jdoe = { "name": ["John", "Doe"], "userId": "ujd2...t" };
+let name = jdoe.name,
+    userId = jdoe.userId;
+```
+
+#### Merging hash objects
+```lisp
+(defconstant *a* (hash a 0)
+             *b* (hash b 1))
+
+;; Performs a pure/non-destructive merge, returns a
+;; new hash with *a* and *b* merged into
+(hash-merge *a* *b*)
+
+;; Performs an unpure/destructive merge, alters
+;; the *a* constant
+(hash-merge! *a* *b*)
+```
 
 ### Dict
 
