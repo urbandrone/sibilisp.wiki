@@ -172,12 +172,12 @@ Sibilisp's functions do support required and rest parameters, the same way JavaS
 This means you can do this:
 
 ```lisp
-(defun lift-list (a ...rest)
-  (cond ((< (length rest) 1) (list a))
-        :else (.concat (list a) rest)))
+(defun save-divide (a ...rest)
+  (cond ((< (length rest) 1) (ternary (eql? a 0) 0 (/ 1 a)))
+        :else (/ a ...rest)))
 
-(lift-list 1)                ; => (list 1)
-(lift-list 1 2 3)            ; => (list 1 2 3)
+(save-divide 2)   ; => 0.5
+(save-divide 6 2) ; => 3
 ```
 
 Argument destructuring is supported, too. For example, to destructure a `(hash .. )`
