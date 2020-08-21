@@ -312,19 +312,23 @@ Usually, a future is created with the equally named macro:
 
 Sibilisp provides macros for all static methods of the `Math` object and, of course, all common math related operators.
 
+> _Legend_
+> _*: Internally, multiplies a given value with a random number. If no value is given, multiplies by 1 (identity under multiplication)_
+
 | JavaScript          | Sibilisp           |
 |---------------------|--------------------|
+| `Math.random()`     | `(random a)` *     |
 | `Math.max(a, b)`    | `(max a b)`        |
 | `Math.min(a, b)`    | `(min a b)`        |
 | `Math.floor(a)`     | `(floor a)`        |
 | `Math.ceil(a)`      | `(ceil a)`         |
-| `Math.round(a)`     | `(round a)` *      |
+| `Math.round(a)`     | `(round a)`        |
 | `Math.fround(a)`    | `(float32-round a)`|
 | `Math.sin(a)`       | `(sine a)`         |
 | `Math.cos(a)`       | `(cosine a)`       |
 | `Math.asin(a)`      | `(asine a)`        |
 | `Math.asinh(a)`     | `(asin-h a)`       |
-| `Math.acos(a)`      | `(acos a)` **      |
+| `Math.acos(a)`      | `(acos a)`         |
 | `Math.tan(a)`       | `(tan a)`          |
 | `Math.atan(a)`      | `(atan a)`         |
 | `Math.atan2(a, b)`  | `(atan-2 a b)`     |
@@ -342,6 +346,7 @@ Sibilisp provides macros for all static methods of the `Math` object and, of cou
 | `Math.abs(a)`       | `(abs a)`          |
 | `Math.trunc(a)`     | `(trunc a)`        |
 | `Math.sign(a)`      | `(sign a)`         |
+
 
 # Custom types
 
