@@ -90,6 +90,20 @@ There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `
 
 ## Loops
 
+Besides the `(while .. )` macro from Sibilant, Sibilisp adds a `(for .. )` macro to the language that
+compiles into a JavaScript `for-of` loop.
+
+#### for-of
+```lisp
+(for coll a
+  (.log console a))
+```
+
+#### while
+```lisp
+(while (< i 10)
+  (.log console (incr i)))
+```
 
 # Types
 
@@ -314,7 +328,10 @@ Usually, a future is created with the equally named macro:
 Sibilisp provides macros for all static methods of the `Math` object and, of course, all common math related operators.
 
 > _Legend_
-> _*: Internally, multiplies a given value with a random number. If no value is given, multiplies by 1 (identity under multiplication)_
+>
+> | _Symbol_ | _Description_ |
+> |----------|---------------|
+> | *        | _Internally, multiplies a given value with a random number. If no value is given, multiplies by 1 (identity under multiplication)_ |
 
 | JavaScript          | Sibilisp           |
 |---------------------|--------------------|
