@@ -88,6 +88,7 @@ There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `
 > `(_MACRO_ ...[_NAME_ _VALUE_])`.
 
 
+## Loops
 
 
 # Types
