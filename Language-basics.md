@@ -227,7 +227,6 @@ Works equally:
 > (like `(#-> ..)`) as well that you can use. You can read more about
 > these in the [Sibilant docs](docs.sibilant.org) 
 
-
 ### Hash
 
 A `(hash)` in Sibilisp corresponds to a plain JavaScript `Object`. You can create and destructure hash values
@@ -261,9 +260,31 @@ let name = jdoe.name,
 (hash-merge! *a* *b*)
 ```
 
+#### Get a key-value list from a hash
+```lisp
+(defconstant *a* (hash a 0))
+
+(hash-pairs *a*) ; => (list (list a 0))
+```
+
+#### Create a new instance from a hash
+```lisp
+(defun unit (value)
+  (let ((it (hash-create (get unit 'prototype)))) ; <-- this line
+    (set it 'value value)
+    it))
+```
+
 ### Dict
 
+The `(dict .. )` corresponds to the JavaScript `Map` structure. 
+
 ### Regex
+Regular expressions can be created with the `(regex .. )` macro. It is necessary to double escape backslashes:
+
+```lisp
+(defvar regex-foo-call (regex "\\(foo\\s+[\\w\\d]+?\\)" 'gi))
+```
 
 ### Generator
 
@@ -285,6 +306,42 @@ Usually, a future is created with the equally named macro:
 3.  `(future-all ...(.map values future-returning-function))`
 4.  `(future-any ...(.map values future-returning-function))`. 
 
+# Built-ins
+
+### Math
+
+Sibilisp provides macros for all static methods of the `Math` object and, of course, all common math related operators.
+
+| JavaScript          | Sibilisp           |
+|---------------------|--------------------|
+| `Math.max(a, b)`    | `(max a b)`        |
+| `Math.min(a, b)`    | `(min a b)`        |
+| `Math.floor(a)`     | `(floor a)`        |
+| `Math.ceil(a)`      | `(ceil a)`         |
+| `Math.round(a)`     | `(round a)` *      |
+| `Math.fround(a)`    | `(float32-round a)`|
+| `Math.sin(a)`       | `(sine a)`         |
+| `Math.cos(a)`       | `(cosine a)`       |
+| `Math.asin(a)`      | `(asine a)`        |
+| `Math.asinh(a)`     | `(asin-h a)`       |
+| `Math.acos(a)`      | `(acos a)` **      |
+| `Math.tan(a)`       | `(tan a)`          |
+| `Math.atan(a)`      | `(atan a)`         |
+| `Math.atan2(a, b)`  | `(atan-2 a b)`     |
+| `Math.atanh(a)`     | `(atan-h a)`       |
+| `Math.sqrt(a)`      | `(square-root a)`  |
+| `Math.cbrt(a)`      | `(cube-root a)`    |
+| `Math.exp(a)`       | `(exp a)`          |
+| `Math.expm1(a)`     | `(exp-m1 a)`       |
+| `Math.pow(a, b)`    | `(power a b)`      |
+| `Math.hypot(a, b)`  | `(hypot a b)`      |
+| `Math.log(a)`       | `(loga a)`         |
+| `Math.log10(a)`     | `(loga-10 a)`      |
+| `Math.log1p(a)`     | `(loga-1p a)`      |
+| `Math.log2(a)`      | `(loga-2 a)`       |
+| `Math.abs(a)`       | `(abs a)`          |
+| `Math.trunc(a)`     | `(trunc a)`        |
+| `Math.sign(a)`      | `(sign a)`         |
 
 # Custom types
 
