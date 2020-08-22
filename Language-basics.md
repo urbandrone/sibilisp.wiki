@@ -370,9 +370,53 @@ Sibilisp provides macros for all static methods of the `Math` object and, of cou
 
 ### Tagged type constructors
 
+Sibilisp allows creation of new tagged type constructors (TTC) via the `(deftype .. )` macro. A TTC is a
+type constructor much similiar to JavaScripts `String` or `Number` constructors in that you can use them without using
+the `new` operator. This allows to use a TTC like a regular function, for example in a mapping operation.
+
+The "tagged" part means that the constructor uses the argument names to store the values of given arguments
+to the created instance. For example, the `addition` TTC we define below takes one argument and stores it
+under the property `number-value`.
+
+#### Defining a new type
+```lisp
+(deftype addition (number-value)) ; also see the "methods" section
+
+;;; Create a new addition
+(defvar a (addition 1)
+        b (addition 2))
+```
+
+Type instances allow checking against via the `(instance-of? .. )` macro.
+
 #### Methods
 
+Methods of TTC's can be defined using the `(defmethod .. )` macro. This defines a method on the `.prototype`
+of the type.
+
+```lisp
+;;; make `addition` a semigroupoid
+(defmethod addition concat (next-add)
+  (addition (+ (get this 'number-value)
+               (get next-add 'number-value))))
+
+(pipe (list 1 2 3 4 5)
+      (.map addition)                         ; => map the constructor
+      (.reduce (lambda (a b) (.concat a b)))  ; => fold & concat
+      (get 'number-value))                    ; => 15
+```
+
+
 ### Tagged sum type constructors
+
+A tagged _sum_ type constructor can be constructed with the `(defsum .. )` macro.
+
+```lisp
+(defsum color ((hsl hue saturation lightness)
+               (rgb red green blue)
+               (hex value)))
+
+```
 
 
 # Recursion
