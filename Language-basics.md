@@ -94,6 +94,22 @@ Variable values defined via `(defvar .. )` or `(var .. )` can be re-assigned wit
 > multiple variable/let/constant values at once. To do so, use the form
 > `(_MACRO_ ...[_NAME_ _VALUE_])`.
 
+## Getters and setters
+
+The two generalized getter and setter macros for data structures are `(get .. )` and `(set .. )`. Both can be used to
+get/set values from objects and arrays.
+
+#### Get
+```lisp
+(get window 'inner-width) ; window.innerWidth
+(get jquery-collection 0) ; jqueryCollection[0]
+(get (list 1 2 3) 2)      ; [1, 2, 3][2]
+```
+#### Set
+```lisp
+(set window 'my-namespace (hash)) ; window.myNamespace = {};
+(set some-list 0 2)               ; someList[0] = 2
+```
 
 ## Loops
 
