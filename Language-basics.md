@@ -471,7 +471,8 @@ that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup
 
 #### Single named imports with `(use .. )`
 ```lisp
-(use "./hello" (say-hello-to :as hello)) ; import { sayHelloTo as hello } from "./hello"
+(use "./hello"              ; import { sayHelloTo as hello } from "./hello"
+  (say-hello-to :as hello))
 ```
 
 #### Default exports
