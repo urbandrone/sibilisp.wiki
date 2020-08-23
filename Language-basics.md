@@ -81,6 +81,13 @@ There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `
 | `let a = 5`          | `(defvar a 5)`     |
 | `var a = 5`          | `(var a 5)`        |
 
+Variable values defined via `(defvar .. )` or `(var .. )` can be re-assigned with the `(assign .. )` macro.
+
+```lisp
+(defvar a 10) ; let a = 10;
+(assign a 20) ; a = 20;
+```
+
 > **TIP**
 >
 > The `(defconstant ..)`, `(defvar .. )` and `(var .. )` macros can be used to define
@@ -183,16 +190,25 @@ const reverseString = function (str) {
 
 #### Function arguments
 
-Sibilisp's functions do support required and rest parameters, the same way JavaScript does.
-This means you can do this:
+Sibilisp's functions do support positional and rest parameters, the same way JavaScript does.
+Rest parameters are useful, if the number of arguments a function takes is theoretically infinite.
 
 ```lisp
-(defun save-divide (a ...rest)
-  (cond ((< (length rest) 1) (ternary (eql? a 0) 0 (/ 1 a)))
-        :else (/ a ...rest)))
+(defun div-zero-safe (a b ...rest)
+  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
+    (/ (ternary (eql? a (void)) 1 a)
+       (ternary (eql? b (void)) 1 b) 
+       ...ns)))
+```
 
-(save-divide 2)   ; => 0.5
-(save-divide 6 2) ; => 3
+For positional arguments, a default value can be set through the `(default .. )` macro. The aforementioned
+`(div-zero-safe .. )` function can be rewritten with it like this:
+
+```lisp
+(defun div-zero-safe (a b ...rest)
+  (default a 1 b 1)
+  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
+    (/ a b ...ns)))
 ```
 
 Argument destructuring is supported, too. For example, to destructure a `(hash .. )`
@@ -302,6 +318,8 @@ Regular expressions can be created with the `(regex .. )` macro. It is necessary
 ```
 
 ### Generator
+
+_TBD_
 
 ### Future
 
@@ -437,6 +455,34 @@ Trampolines are created with the help of the `(loop .. )` and `(recur .. )` macr
 
 # Import/Export
 
+Sibilant provides an `(include .. )` macro, which allows to include the contents of a file
+at compile time. It also has Node compatible `(require .. )` and `(export .. )` macros.
+
+Sibilisp widens the palette with `(use .. )`, `(use-all .. )`, `(provide .. )` and `(provide-all .. )`
+macros which map to the ES2015/ES6 module system. This allows to include Sibilisp into a toolchain
+that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup](https://rollupjs.org/).
+
+#### Single named exports via `(provide .. )`
+```lisp
+(provide                        ; export const sayHelloTo = ... 
+  (defun say-hello-to (subject)
+    (+ "Hello, " subject)))
+```
+
+#### Single named imports with `(use .. )`
+```lisp
+(use "./hello" (say-hello-to :as hello)) ; import { sayHelloTo as hello } from "./hello"
+```
+
+#### Default exports
+```lisp
+;;; TBD
+```
+
+#### Default imports
+```lisp
+;;; TBD
+```
 
 ------
 [![GitHub license](https://img.shields.io/github/license/Naereen/StrapDown.js.svg)](https://github.com/Naereen/StrapDown.js/blob/master/LICENSE)
