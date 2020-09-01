@@ -452,6 +452,30 @@ A tagged _sum_ type constructor can be constructed with the `(defsum .. )` macro
 
 ```
 
+Instances of sum types have a `.match` method that allows basic pattern matching against the type:
+
+```lisp
+;; reusing the color sum type defined above
+
+(defconstant *main-color* (color.hsl 4 80 50))
+
+(defun show-hsl (h s l)
+  (+ "hsl(" h ", " s "%, " l "%)"))
+
+(defun show-rgb (r g b)
+  (+ "rgb(" r ", " g ", " b ")"))
+
+(defun show-hex (h)
+  (+ "#" h));
+
+(defun show-color (color)
+  (.match color (hash hsl show-hsl
+                      rgb show-rgb
+                      hex show-hex)))
+
+(show-color *main-color*) ; => "hsl(4, 80%, 50%)"
+```
+
 
 # Recursion
 
