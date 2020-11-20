@@ -19,6 +19,36 @@ Several comparison operators are available for Sibilisp:
 | `a >= b`           | `(>= a b)`        |
 
 
+## Arithmetic
+
+Sibilisp supports the usual JavaScript arithmetics.
+
+#### Addition
+```lisp
+(+ 4 2 1) ; => 7
+```
+
+#### Subtraction
+```lisp
+(- 4 2 1) ; => 1
+```
+
+#### Multiplication
+```lisp
+(* 4 2 1) ; => 8
+```
+
+#### Division
+```lisp
+(/ 4 2 1) ; => 2
+```
+
+#### Rest / Modulo
+```lisp
+(mod 4 2 1) ; => 0
+```
+
+
 ## Conditionals
 
 Conditional macros are used for control flow in a program. The following list gives a brief overview
@@ -96,19 +126,21 @@ Variable values defined via `(defvar .. )` or `(var .. )` can be re-assigned wit
 
 ## Getters and setters
 
-The two generalized getter and setter macros for data structures are `(get .. )` and `(set .. )`. Both can be used to
-get/set values from objects and arrays.
+The two generalized getter and setter macros for data structures are `(getf .. )` and `(setf .. )`. Both can be used to
+get/set values from hashes and lists.
 
-#### Get
+#### getf
 ```lisp
-(get window 'inner-width) ; window.innerWidth
-(get jquery-collection 0) ; jqueryCollection[0]
-(get (list 1 2 3) 2)      ; [1, 2, 3][2]
+(getf window 'inner-width)       ; window.innerWidth
+(getf jquery-collection 0)       ; jqueryCollection[0]
+(getf (list 1 2 3) 2)            ; [1, 2, 3][2]
+(getf (list 1 2 (list 3 4)) 2 1) ; [1 2 [3 4]][2][1]
 ```
-#### Set
+#### setf
 ```lisp
-(set window 'my-namespace (hash)) ; window.myNamespace = {};
-(set some-list 0 2)               ; someList[0] = 2
+(setf window 'my-namespace (hash))                ; window.myNamespace = {};
+(setf some-list 0 2)                              ; someList[0] = 2
+(setf (hash :a (hash :b (hash :c 1))) 'a 'b 'c 2) ; sets c in { a: { b: { c: 1 } } } to 2
 ```
 
 ## Loops
