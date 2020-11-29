@@ -48,6 +48,11 @@ Sibilisp supports the usual JavaScript arithmetics.
 (mod 4 2 1) ; => 0
 ```
 
+#### Exponentiation
+```lisp
+(** 4 2 1) ; => 16
+```
+
 
 ## Conditionals
 
@@ -180,7 +185,7 @@ Below you'll find a table of all types that Sibilisp supports.
 | Promise	| `new Promise( .. )`	 | `(future ..)`	 |
 | Generator	| `function* fn() { .. }`| `(generator fn () ..)`|
 | Map		| `new Map([['a', 1]])`	 | `(dict 'a 1)`	 |
-| Set		| `new Set([1, 2, 3])`	 | --			 |
+| Set		| `new Set([1, 2, 3])`	 | `(mset 1 2 3)`        |
 
 
 #### Type checking
@@ -199,6 +204,7 @@ All listed types have built-in type checking macros, that end with a question ma
 | `a != null && a.constructor === RegExp`     | `(regex? a)`                       |
 | `a != null && a.constructor === Object`     | `(hash? a)`                        |
 | `a != null && a.constructor === Map`        | `(dict? a)`                        |
+| `a != null && a.constructor === Set`        | `(mset? a)`                        |
 | `a != null && a.constructor === Date`       | `(date? a)`                        |
 | `a != null && a.constructor === Promise`    | `(future? a)`                      |
 | `a != null && a.constructor === GeneratorFunction` | `(generator? a)`            |
@@ -357,6 +363,10 @@ let name = jdoe.name,
 ### Dict
 
 The `(dict .. )` corresponds to the JavaScript `Map` structure. 
+
+### MSet
+
+The `(mset .. )` (short for mathematical set) corresponds to `Set` structures. 
 
 ### Regex
 Regular expressions can be created with the `(regex .. )` macro. It is necessary to double escape backslashes:
