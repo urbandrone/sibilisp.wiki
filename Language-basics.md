@@ -93,13 +93,15 @@ of the same let statement, while variables inside a `(let* .. )` can.
 
 #### Let
 ```lisp
-(let ((a 5) (b 10))
+(let ((a 5) 
+      (b 10))
   (+ a b))
 ```
 
 #### Let*
 ```lisp
-(let* ((a 5) (b (* a 2)))
+(let* ((a 5) 
+       (b (* a 2)))
   (+ a b))
 ```
 
@@ -116,18 +118,23 @@ There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `
 | `let a = 5`          | `(defvar a 5)`     |
 | `var a = 5`          | `(var a 5)`        |
 
+> **TIP**
+>
+> The `(defconstant ..)`, `(defvar .. )` and `(var .. )` macros can be used to define
+> multiple variable/let/constant values at once. For example:
+> ```lisp
+> (defconstant *MIN_VALUE* 0
+>              *MAX_VALUE* 10)
+> ```
+
+#### Re-assignment
+
 Variable values defined via `(defvar .. )` or `(var .. )` can be re-assigned with the `(assign .. )` macro.
 
 ```lisp
 (defvar a 10) ; let a = 10;
 (assign a 20) ; a = 20;
 ```
-
-> **TIP**
->
-> The `(defconstant ..)`, `(defvar .. )` and `(var .. )` macros can be used to define
-> multiple variable/let/constant values at once. To do so, use the form
-> `(_MACRO_ ...[_NAME_ _VALUE_])`.
 
 ## Getters and setters
 
@@ -186,11 +193,12 @@ Below you'll find a table of all types that Sibilisp supports.
 | Generator	| `function* fn() { .. }`| `(generator fn () ..)`|
 | Map		| `new Map([['a', 1]])`	 | `(dict 'a 1)`	 |
 | Set		| `new Set([1, 2, 3])`	 | `(mset 1 2 3)`        |
+| Error         | `new Error("message")` | `(error "message")    |
 
 
 #### Type checking
 
-All listed types have built-in type checking macros, that end with a question mark. All of them accept multiple values.
+All listed types have built-in type checking macros that end with a question mark. All of them accept multiple values.
 
 | JavaScript                                  | Sibilisp                           |
 |---------------------------------------------|------------------------------------|
@@ -211,6 +219,7 @@ All listed types have built-in type checking macros, that end with a question ma
 | `a == null`                                 | `(nothing? a)`                     |
 | `a != null`                                 | `(exists? a)`                      |
 | `typeof a !== 'undefined'`                  | `(defined? a)`                     |
+| `a instanceof Error`                        | `(error? a)`                       |
 
 
 ### Functions
@@ -245,7 +254,6 @@ const reverseString = function (str) {
 #### Function arguments
 
 Sibilisp's functions do support positional and rest parameters, the same way JavaScript does.
-Rest parameters are useful, if the number of arguments a function takes is theoretically infinite.
 
 ```lisp
 (defun div-zero-safe (a b ...rest)
@@ -272,7 +280,7 @@ object, it is possible to do this:
 (defun sum-a-b ({ a b })
   (+ a b))
 
-(sum-a-b (hash a 5 b 10)) ; => 15
+(sum-a-b (hash :a 5 :b 10)) ; => 15
 ```
 
 To destructure a `(list .. )`, use square brackets instead of curly ones:
@@ -296,14 +304,14 @@ For example:
 ```lisp
 (defun zip-with (fn a-list b-list)
   (.map a-list (lambda (item index)
-                 (fn item (get b-list index))))
+                 (fn item (getf b-list index))))
 ```
 
 Works equally:
 ```lisp
 (defun zip-with (fn a-list b-list)
   (.map a-list (# (item index)
-                 (fn item (get b-list index))))
+                 (fn item (getf b-list index))))
 ```
 
 > **TIP** 
@@ -333,8 +341,8 @@ let name = jdoe.name,
 
 #### Merging hash objects
 ```lisp
-(defconstant *a* (hash a 0)
-             *b* (hash b 1))
+(defconstant *a* (hash :a 0)
+             *b* (hash :b 1))
 
 ;; Performs a pure/non-destructive merge, returns a
 ;; new hash with *a* and *b* merged into
@@ -347,32 +355,102 @@ let name = jdoe.name,
 
 #### Get a key-value list from a hash
 ```lisp
-(defconstant *a* (hash a 0))
+(defconstant *a* (hash :a 0))
 
 (hash-pairs *a*) ; => (list (list a 0))
 ```
 
-#### Create a new instance from a hash
+#### Get a value list from a hash
 ```lisp
-(defun unit (value)
-  (let ((it (hash-create (get unit 'prototype)))) ; <-- this line
-    (set it 'value value)
-    it))
+(defconstant *a* (hash :a 0))
+
+(hash-values *a*) ; => (list 0)
+```
+
+#### Create a new hash from an instance
+```lisp
+(hash-create (getf instance 'prototype))
 ```
 
 ### Dict
 
-The `(dict .. )` corresponds to the JavaScript `Map` structure. 
+The `(dict .. )` structure corresponds to the JavaScript `Map` structure. 
+
+#### Create a dict
+```lisp
+(dict 'a 1 2 (gensym "b"))
+```
+
+#### Merging dict objects
+```lisp
+(defconstant *a* (dict 'a 0)
+             *b* (dict 'b 1))
+
+;; Performs a pure/non-destructive merge, returns a
+;; new dict with *a* and *b* merged into
+(dict-merge *a* *b*)
+
+;; Performs an unpure/destructive merge, alters
+;; the *a* constant
+(dict-merge! *a* *b*)
+```
+
+#### Get a key-value list from a dict
+```lisp
+(defconstant *a* (dict 'a 0))
+
+(dict-pairs *a*) ; => (list (list 'a 0))
+```
+
+#### Get a value list from a dict
+```lisp
+(defconstant *a* (dict 'a 0))
+
+(dict-values *a*) ; => (list 0)
+```
 
 ### MSet
 
 The `(mset .. )` (short for mathematical set) corresponds to `Set` structures. 
 
+#### Create an mset
+```lisp
+(mset 0 1 1)
+```
+
+#### Merging mset's
+```lisp
+(defconstant *a* (mset 0 1)
+             *b* (mset 1))
+
+;; Performs a pure/non-destructive merge, returns a
+;; new mset with *a* and *b* merged into
+(mset-merge *a* *b*)
+
+;; Performs an unpure/destructive merge, alters
+;; the *a* constant
+(mset-merge! *a* *b*)
+```
+
+#### Get a key-value list from an mset
+```lisp
+(defconstant *a* (mset 0 1 1))
+
+(mset-pairs *a*) ; => (list (list 0 1))
+```
+
+#### Get a value list from a mset
+```lisp
+(defconstant *a* (mset 0 1 1))
+
+(mset-values *a*) ; => (list 0 1)
+```
+
 ### Regex
 Regular expressions can be created with the `(regex .. )` macro. It is necessary to double escape backslashes:
 
 ```lisp
-(defvar regex-foo-call (regex "\\(foo\\s+[\\w\\d]+?\\)" 'gi))
+(defvar regex-foo-call (regex "\\(foo\\)" 'g))
 ```
 
 ### Generator
@@ -473,13 +551,13 @@ of the type.
 ```lisp
 ;;; make `addition` a semigroupoid
 (defmethod addition concat (next-add)
-  (addition (+ (get this 'number-value)
-               (get next-add 'number-value))))
+  (addition (+ (getf this 'number-value)
+               (getf next-add 'number-value))))
 
 (pipe (list 1 2 3 4 5)
       (.map addition)                         ; => map the constructor
       (.reduce (lambda (a b) (.concat a b)))  ; => fold & concat
-      (get 'number-value))                    ; => 15
+      (getf 'number-value))                    ; => 15
 ```
 
 
@@ -528,11 +606,11 @@ Trampolines are created with the help of the `(loop .. )` and `(recur .. )` macr
 
 ```lisp
 (defun find-parent-node (el css-selector)
-  (loop ((node (get el 'parent-node)))
+  (loop ((node (getf el 'parent-node)))
     (cond ((nil? node) el)
-          ((or (eql? node (get document 'document-element))
+          ((or (eql? node (getf document 'document-element))
                (.matches node css-selector)) node)
-          :else (recur (get node 'parent-node)))))
+          :else (recur (getf node 'parent-node)))))
 ```
 
 # Import/Export
@@ -553,7 +631,7 @@ that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup
 
 #### Single named imports with `(use .. )`
 ```lisp
-(use "./hello"              ; import { sayHelloTo as hello } from "./hello"
+(use "./hello"              ; import { sayHelloTo as hello } from "./hello.js"
   (say-hello-to :as hello))
 ```
 
