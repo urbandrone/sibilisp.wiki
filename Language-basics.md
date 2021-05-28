@@ -139,7 +139,7 @@ Variable values defined via `(defvar .. )` or `(var .. )` can be re-assigned wit
 ## Getters and setters
 
 The two generalized getter and setter macros for data structures are `(getf .. )` and `(setf .. )`. Both can be used to
-get/set values from hashes and lists.
+get values from lists (by index), hashes (by key) and most globals (usually by key).
 
 #### getf
 ```lisp
