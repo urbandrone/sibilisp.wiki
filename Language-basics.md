@@ -19,7 +19,7 @@ Several comparison operators are available for Sibilisp:
 | `a >= b`           | `(>= a b)`        |
 
 
-## Arithmetic
+## Arithmetics and math
 
 Sibilisp supports the usual JavaScript arithmetics.
 
@@ -53,9 +53,7 @@ Sibilisp supports the usual JavaScript arithmetics.
 (** 4 2 1) ; => 16
 ```
 
-### Math
-
-Sibilisp provides macros for all static methods of the `Math` object and, of course, all common math related operators.
+Sibilisp also provides macros for all static methods of the `Math` object and, of course, all common math related operators.
 
 | JavaScript          | Sibilisp           | Note                           |
 |---------------------|--------------------|--------------------------------|
@@ -230,7 +228,7 @@ Below you'll find a table of all types that Sibilisp supports.
 | Generator	| `function* fn() { .. }`| `(generator fn () ..)`|
 | Map		| `new Map([['a', 1]])`	 | `(dict 'a 1)`	 |
 | Set		| `new Set([1, 2, 3])`	 | `(mset 1 2 3)`        |
-| Error         | `new Error("message")` | `(error "message")    |
+| Error         | `new Error("message")` | `(error "message")`   |
 
 
 #### Type checking
