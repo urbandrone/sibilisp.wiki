@@ -53,6 +53,43 @@ Sibilisp supports the usual JavaScript arithmetics.
 (** 4 2 1) ; => 16
 ```
 
+### Math
+
+Sibilisp provides macros for all static methods of the `Math` object and, of course, all common math related operators.
+
+| JavaScript          | Sibilisp           | Note                           |
+|---------------------|--------------------|--------------------------------|
+| `Math.random()`     | `(random)`         | Allows passing in a seed value |
+| `Math.max(a, b)`    | `(max a b)`        |                                |
+| `Math.min(a, b)`    | `(min a b)`        |                                |
+| `Math.floor(a)`     | `(floor a)`        |                                |
+| `Math.ceil(a)`      | `(ceil a)`         |                                |
+| `Math.round(a)`     | `(round a)`        |                                |
+| `Math.fround(a)`    | `(float32-round a)`|                                |
+| `Math.sin(a)`       | `(sine a)`         |                                |
+| `Math.cos(a)`       | `(cosine a)`       |                                |
+| `Math.asin(a)`      | `(asine a)`        |                                |
+| `Math.asinh(a)`     | `(asin-h a)`       |                                |
+| `Math.acos(a)`      | `(acos a)`         |                                |
+| `Math.tan(a)`       | `(tan a)`          |                                |
+| `Math.atan(a)`      | `(atan a)`         |                                |
+| `Math.atan2(a, b)`  | `(atan-2 a b)`     |                                |
+| `Math.atanh(a)`     | `(atan-h a)`       |                                |
+| `Math.sqrt(a)`      | `(square-root a)`  |                                |
+| `Math.cbrt(a)`      | `(cube-root a)`    |                                |
+| `Math.exp(a)`       | `(exp a)`          |                                |
+| `Math.expm1(a)`     | `(exp-m1 a)`       |                                |
+| `Math.pow(a, b)`    | `(power a b)`      |                                |
+| `Math.hypot(a, b)`  | `(hypot a b)`      |                                |
+| `Math.log(a)`       | `(loga a)`         |                                |
+| `Math.log10(a)`     | `(loga-10 a)`      |                                |
+| `Math.log1p(a)`     | `(loga-1p a)`      |                                |
+| `Math.log2(a)`      | `(loga-2 a)`       |                                |
+| `Math.abs(a)`       | `(abs a)`          |                                |
+| `Math.trunc(a)`     | `(trunc a)`        |                                |
+| `Math.sign(a)`      | `(sign a)`         |                                |
+
+
 
 ## Conditionals
 
@@ -171,49 +208,6 @@ compiles into a JavaScript `for-of` loop.
 (while (< i 10)
   (.log console (incr i)))
 ```
-
-### Math
-
-Sibilisp provides macros for all static methods of the `Math` object and, of course, all common math related operators.
-
-> _Legend_
->
-> | _Symbol_ | _Description_ |
-> |----------|---------------|
-> | *        | _If no value is given, multiplies by 1 (identity under multiplication)_ |
-
-| JavaScript          | Sibilisp           | Note                           |
-|---------------------|--------------------|--------------------------------|
-| `Math.random()`     | `(random)`         | Allows passing in a seed value |
-| `Math.max(a, b)`    | `(max a b)`        |                                |
-| `Math.min(a, b)`    | `(min a b)`        |                                |
-| `Math.floor(a)`     | `(floor a)`        |                                |
-| `Math.ceil(a)`      | `(ceil a)`         |                                |
-| `Math.round(a)`     | `(round a)`        |                                |
-| `Math.fround(a)`    | `(float32-round a)`|                                |
-| `Math.sin(a)`       | `(sine a)`         |                                |
-| `Math.cos(a)`       | `(cosine a)`       |                                |
-| `Math.asin(a)`      | `(asine a)`        |                                |
-| `Math.asinh(a)`     | `(asin-h a)`       |                                |
-| `Math.acos(a)`      | `(acos a)`         |                                |
-| `Math.tan(a)`       | `(tan a)`          |                                |
-| `Math.atan(a)`      | `(atan a)`         |                                |
-| `Math.atan2(a, b)`  | `(atan-2 a b)`     |                                |
-| `Math.atanh(a)`     | `(atan-h a)`       |                                |
-| `Math.sqrt(a)`      | `(square-root a)`  |                                |
-| `Math.cbrt(a)`      | `(cube-root a)`    |                                |
-| `Math.exp(a)`       | `(exp a)`          |                                |
-| `Math.expm1(a)`     | `(exp-m1 a)`       |                                |
-| `Math.pow(a, b)`    | `(power a b)`      |                                |
-| `Math.hypot(a, b)`  | `(hypot a b)`      |                                |
-| `Math.log(a)`       | `(loga a)`         |                                |
-| `Math.log10(a)`     | `(loga-10 a)`      |                                |
-| `Math.log1p(a)`     | `(loga-1p a)`      |                                |
-| `Math.log2(a)`      | `(loga-2 a)`       |                                |
-| `Math.abs(a)`       | `(abs a)`          |                                |
-| `Math.trunc(a)`     | `(trunc a)`        |                                |
-| `Math.sign(a)`      | `(sign a)`         |                                |
-
 
 # Types
 
