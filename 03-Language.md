@@ -1,9 +1,19 @@
-> For more information about the language Sibilisp is based upon, don't forget to consult 
-> the [Sibilant docs](https://docs.sibilant.org/).
-
-
-
 # Language
+This overview outlines the macros that come from pure Sibilisp. Therefor it is more of a reference sheet. However, it should be suitable to get you up and running in Sibilisp.
+
+> For more information about the language Sibilisp is based upon, don't forget to consult the [Sibilant docs](https://docs.sibilant.org/).
+> Sibilisp builds upon what Sibilant provides and takes special care that pure Sibilant files can be compiled as well. Therefor, all macros from Sibilant _work_ under Sibilisp.
+
+## Flow control
+
+Complementing Sibilant's `pipe` or `|>` macro, Sibilisp provides the `pipe-right` or `<|` macro.
+
+```lisp
+(<| (list 1 2 3)
+    (as-boolean)
+    (.find (lambda (n) 
+            (eql? 0 (% n 2)))))
+```
 
 ## Comparison operators
 
@@ -21,7 +31,7 @@ Several comparison operators are available for Sibilisp:
 
 ## Arithmetics and math
 
-Sibilisp supports the usual JavaScript arithmetics.
+Sibilisp supports the usual arithmetics.
 
 #### Addition
 ```lisp
@@ -216,6 +226,7 @@ Below you'll find a table of all types that Sibilisp supports.
 | Undefined 	| `undefined` 	 	 | `(void)` 		 |
 | Null		| `null`	         | `(nil)`	 	 |
 | String	| `"abc"` `'abc'`        | `"abc"` 	 	 |
+| Boolean	| `true` `false`        | `true` `false` 	 	 |
 | Int (Number)	| `1` `1000000`  	 | `1` `1,000,000` 	 |
 | Float (Number)| `1.5` 		 | `1.5` 		 |
 | RegExp	| `/\w+/g`		 | `(regex "\\w+" 'g)`	 |
@@ -259,32 +270,22 @@ All listed types have built-in type checking macros that end with a question mar
 
 ### Functions
 
-> Sibilisp does not support function hoisting!
-
-Functions are defined using the `(defun .. )` macro: 
+Functions are one of the main building blocks of every Sibilisp program. Named functions can be defined using the `(defun .. )` macro: 
 
 ```lisp
-(defun reverse-string (str)
-  (.join (.reverse (.split str "")) ""))
+(defun add-five (n)
+  (+ n 5))
 ```
 
 The resulting JavaScript looks (roughly) like this:
 
 ```javascript
-const reverseString = function (str) {
-  return str.split("").reverse().join("");
+const addFive = function (n) {
+  return (n + 5);
 };
 ```
 
-> **TIP**
->
-> Using the `(pipe .. )` macro (or it's alias `(|> .. )`), this can be made cleaner:
-> ```lisp
-> (defun reverse-string (str)
->   (pipe (.split str "")
->         (.reverse)
->         (.join "")))
-> ```
+
 
 #### Function arguments
 
@@ -636,4 +637,5 @@ that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup
 ```
 
 ------
-[![GitHub license](https://img.shields.io/github/license/Naereen/StrapDown.js.svg)](https://github.com/Naereen/StrapDown.js/blob/master/LICENSE)
+![GitHub license](https://img.shields.io/npm/l/sibilisp?color=527A8F) ![NPM version](https://img.shields.io/npm/v/sibilisp?color=4f6376)
+![Github stars](https://img.shields.io/github/stars/urbandrone/sibilisp?color=393545) ![NPM downloads](https://img.shields.io/npm/dm/sibilisp?color=335A70)
