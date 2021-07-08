@@ -4,6 +4,34 @@ This overview outlines the macros that come from pure Sibilisp. Therefor it is m
 > For more information about the language Sibilisp is based upon, don't forget to consult the [Sibilant docs](https://docs.sibilant.org/).
 > Sibilisp builds upon what Sibilant provides and takes special care that pure Sibilant files can be compiled as well. Therefor, all macros from Sibilant _work_ under Sibilisp.
 
+
+***
+## Contents
+
+* [Flow control](#flow-control)
+* [Comparison operators](#comparison-operators)
+* [Arithmetic and math](#arithmetics-and-math)
+* [Conditionals](#conditionals)
+* [Variables and constants](#variables-and-constants)
+* [Getters and setters](#getters-and-setters)
+* [Loops](#loops)
+* [Types](#types)
+  * [Function](#functions)
+  * [Hash](#hash)
+  * [Dict](#dict)
+  * [Mset](#mset)
+  * [Regex](#regex)
+  * [Generator](#generator)
+  * [Future](#future)
+* [Custom types](#custom-types)
+  * [Tagged type constructors](#tagged-type-constructors)
+  * [Tagged sum type constructors](#tagged-sum-type-constructors)
+* [Recursion](#recursion)
+* [Import/Export](#importexport)
+
+***
+
+
 ## Flow control
 
 Complementing Sibilant's `pipe` or `|>` macro, Sibilisp provides the `pipe-right` or `<|` macro.
