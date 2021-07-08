@@ -267,6 +267,26 @@ All listed types have built-in type checking macros that end with a question mar
 | `typeof a !== 'undefined'`                  | `(defined? a)`                     |
 | `a instanceof Error`                        | `(error? a)`                       |
 
+#### Type coercion
+
+Sibilisp provides several type coercion macros:
+
+| JavaScript          | Sibilisp              |
+|---------------------|-----------------------|
+| `String(a)`         | `(as-string a)`       |
+| `Number(a)`         | `(as-number a)`       |
+| `Boolean(a)`        | `(as-boolean a)`      |
+| `Array.from(a)`     | `(as-list a)`         |
+
+#### Specials
+
+The `(error)` macro has a special variant, that allows to throw errors and interrupt the program, called `(error!)`. 
+
+```lisp
+(error "Message")   ; Creates a new Error
+
+(error! "Message")  ; Creates and throws a new Error
+```
 
 ### Functions
 
@@ -615,25 +635,38 @@ that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup
 
 #### Single named exports via `(provide .. )`
 ```lisp
-(provide                        ; export const sayHelloTo = ... 
+(provide                           ; export const sayHelloTo = function () { return ... }; 
   (defun say-hello-to (subject)
     (+ "Hello, " subject)))
 ```
 
 #### Single named imports with `(use .. )`
 ```lisp
-(use "./hello"              ; import { sayHelloTo as hello } from "./hello.js"
-  (say-hello-to :as hello))
+(use "./hello"                     ; import { sayHelloTo } from "./hello.js";
+  say-hello-to)
+```
+
+*Renaming*  
+```lisp
+(use "./hello"                     ; import { sayHelloTo as sayHello } from "./hello.js";
+  (say-hello-to :as say-hello))
 ```
 
 #### Default exports
 ```lisp
-;;; TBD
+(provide-all                       ; export default { sayHelloTo };
+  say-hello-to)
+```
+
+*Renaming*  
+```lisp
+(provide-all                       ; export default { sayHello: sayHelloTo };
+  (say-hello-to :as sayHello))
 ```
 
 #### Default imports
 ```lisp
-;;; TBD
+(use-all "./hello" hello)          ; import hello from "./hello.js";
 ```
 
 ------
