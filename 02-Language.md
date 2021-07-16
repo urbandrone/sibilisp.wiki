@@ -17,6 +17,7 @@ This overview outlines the macros that come from pure Sibilisp. Therefor it is m
 * [Loops](#loops)
 * [Types](#types)
   * [Function](#functions)
+  * [Date](#date)
   * [Hash](#hash)
   * [Dict](#dict)
   * [Mset](#mset)
@@ -403,6 +404,40 @@ Works equally:
 > Sibilant (and hence Sibilisp) provides other lambda macros 
 > (like `(#-> ..)`) as well that you can use. You can read more about
 > these in the [Sibilant docs](docs.sibilant.org) 
+
+
+### Dates
+
+To create dates, Sibilisp provides a `(date)`, and some related macros.
+
+```lisp
+(date 2020 0 1 18 5 57)              ; new Date(2020 ... )
+```
+
+#### Current time in UTC milliseconds
+```lisp
+(defvar now-utc (date-now-utc))
+```
+
+#### Current time in local milliseconds
+```lisp
+(defvar now (date-now))
+```
+
+#### Cloning a date
+```lisp
+(defvar jan-1st-2020 (date 2020 0 1))
+
+(date-clone jan-1st-2020)
+```
+
+#### Create a date from an ISO string
+```lisp
+(defvar jan-1st-2020 (date-parse '2020-01-01'))
+```
+
+> Note:  
+> `(date-parse)` transpiles into JavaScript's `Date.parse` and therefor underlies some restrictions in what ISO strings can be passed in. An explanation can be found here: [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse#date_time_string_format)
 
 ### Hash
 
