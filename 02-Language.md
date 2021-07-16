@@ -406,7 +406,7 @@ Works equally:
 > these in the [Sibilant docs](docs.sibilant.org) 
 
 
-### Dates
+### Date
 
 To create dates, Sibilisp provides a `(date)`, and some related macros.
 
