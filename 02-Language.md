@@ -538,8 +538,30 @@ Regular expressions can be created with the `(regex .. )` macro. It is necessary
 ```
 
 ### Generator
+Generators are available in Sibilisp. However, since JavaScript's generators rely on _statements_ rather than _expressions_ (which is completely fine for JavaScript), some special forms of certain macros have to be used with generators.
 
-_TBD_
+* `(if ... )` becomes `(if* ... )`
+* `(while ... )` becomes `(while* ... )`
+* `(for ... )` becomes `(for* ... )`
+
+For yielding, the `(yields)` and `(yields-all)` macros have to be used. To return a final value, utilize the `(return)` macro.
+
+#### Example of creating a generator
+```lisp
+(generator range-ints (start stop step)
+  (defvar n (ternary (number? start) start 0)
+          m (ternary (number? stop) stop 100)
+          i (ternary (number? step) step 1))
+  (while* (< n m)
+    (yields n)
+    (incr-by n i))
+  (return m))
+```
+
+#### Generator type-checking
+```lisp
+(generator? range-ints)
+```
 
 ### Future
 
@@ -695,6 +717,8 @@ that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup
 #### Default imports
 ```lisp
 (use-all "./hello" hello)          ; import hello from "./hello.js";
+
+(use-all "./hello" :as hello)      ; import * as hello from "./hello.js";
 ```
 
 ------
