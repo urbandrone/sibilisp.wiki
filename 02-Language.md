@@ -1,5 +1,5 @@
 # Language
-This overview outlines the macros that come from pure Sibilisp. Therefor it is more of a reference sheet. However, it should be suitable to get you up and running in Sibilisp.
+This overview mainly outlines the macros that come from pure Sibilisp, therefor it is more of a reference sheet. However, it should be suitable to get you up and running in Sibilisp.
 
 > For more information about the language Sibilisp is based upon, don't forget to consult the [Sibilant docs](https://docs.sibilant.org/).
 > Sibilisp builds upon what Sibilant provides and takes special care that pure Sibilant files can be compiled as well. Therefor, all macros from Sibilant _work_ under Sibilisp.
@@ -135,7 +135,7 @@ about all conditional macros available in Sibilisp.
 
 #### Ternary operator
 ```lisp
-(ternary (eql? a b) "Yep" "Nope")
+(ternary (eql? a b) "Yep" "Nope")        ; ((a === b) ? "Yep" : "Nope")
 ```
 
 #### Cond
