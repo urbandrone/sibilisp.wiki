@@ -486,9 +486,16 @@ let name = jdoe.name,
 (hash-values *a*) ; => (list 0)
 ```
 
-#### Create a new hash from an instance
+#### Create a new hash from a base
 ```lisp
-(hash-create (getf instance 'prototype))
+(hash-create (getf instance 'prototype))       ; Object.create(instance.prototype)
+
+(hash-create)                                  ; Object.create(null)
+```
+
+#### Clone a hash (shallow)
+```lisp
+(hash-clone a)                                  
 ```
 
 ### Dict
@@ -528,6 +535,11 @@ The `(dict .. )` structure corresponds to the JavaScript `Map` structure.
 (dict-values *a*) ; => (list 0)
 ```
 
+#### Clone a dict (shallow)
+```lisp
+(dict-clone a)                                  
+```
+
 ### MSet
 
 The `(mset .. )` (short for mathematical set) corresponds to `Set` structures. 
@@ -565,11 +577,21 @@ The `(mset .. )` (short for mathematical set) corresponds to `Set` structures.
 (mset-values *a*) ; => (list 0 1)
 ```
 
+#### Clone an mset (shallow)
+```lisp
+(mset-clone a)                                  
+```
+
 ### Regex
 Regular expressions can be created with the `(regex .. )` macro. It is necessary to double escape backslashes:
 
 ```lisp
 (defvar regex-foo-call (regex "\\(foo\\)" 'g))
+```
+
+#### Clone a regex (clone has last index resetted)
+```lisp
+(regex-clone a)                                  
 ```
 
 ### Generator
