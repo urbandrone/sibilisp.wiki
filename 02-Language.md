@@ -194,11 +194,11 @@ There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `
 
 > **Why should I prefer `let`/`let*` over the others?**  
 > Sibilant's `var`, as well as Sibilisp's `defvar` and `defconstant` transpile into _statements_ rather than _expressions_. But because of the design of `let` and `let*` as _expressions_, they can be used in places where other macros fall short or are just plain inelegant. One example would be:
-> ```lisp
-> (defvar url-info (let ((domain (getf location 'hostname))
-                         (tstamp (date-now)))
-                     (+ "You visited " domain " at Unix time: " tstamp))) 
-> ``` 
+```lisp
+(defvar url-info (let ((domain (getf location 'hostname))
+                       (tstamp (date-now)))
+                   (+ "You visited " domain " at Unix time: " tstamp))) 
+``` 
 > A more stylistically argument would be, that `let` and it's variant force you to declare all your variables in a single place instead of spreaded throughout longer functions for example.
 
 > **TIP**
