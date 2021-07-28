@@ -720,16 +720,10 @@ Instances of sum types have a `.match` method that allows basic pattern matching
                       :rgb show-rgb
                       :hex show-hex)))
 
-;; or use the (match-sum) macro:
-(defun show-color-2 (color)
-  (match-sum color ((:hsl (h s l) (+ "hsl(" h ", " s "%, " l "%)"))
-                    (:rgb (r g b) (+ "rgb(" r ", " g ", " b ")"))
-                    (:hex (h) (+ "#" h))))
-
 (show-color *main-color*) ; => "hsl(4, 80%, 50%)"
 ```
 
-A more concise version uses the `(match-sum)` macro (available since version 0.6.8):
+A more idiomatic and concise version uses the `(match-sum)` macro (available since version 0.6.8):
 
 ```lisp
 ;; reusing the color sum type defined above
