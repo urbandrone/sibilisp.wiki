@@ -716,9 +716,30 @@ Instances of sum types have a `.match` method that allows basic pattern matching
   (+ "#" h));
 
 (defun show-color (color)
-  (.match color (hash hsl show-hsl
-                      rgb show-rgb
-                      hex show-hex)))
+  (.match color (hash :hsl show-hsl
+                      :rgb show-rgb
+                      :hex show-hex)))
+
+;; or use the (match-sum) macro:
+(defun show-color-2 (color)
+  (match-sum color ((:hsl (h s l) (+ "hsl(" h ", " s "%, " l "%)"))
+                    (:rgb (r g b) (+ "rgb(" r ", " g ", " b ")"))
+                    (:hex (h) (+ "#" h))))
+
+(show-color *main-color*) ; => "hsl(4, 80%, 50%)"
+```
+
+A more concise version uses the `(match-sum)` macro (available since version 0.6.8):
+
+```lisp
+;; reusing the color sum type defined above
+
+(defconstant *main-color* (color.hsl 4 80 50))
+
+(defun show-color-2 (color)
+  (match-sum color ((:hsl (h s l) (+ "hsl(" h ", " s "%, " l "%)"))
+                    (:rgb (r g b) (+ "rgb(" r ", " g ", " b ")"))
+                    (:hex (h) (+ "#" h))))
 
 (show-color *main-color*) ; => "hsl(4, 80%, 50%)"
 ```
