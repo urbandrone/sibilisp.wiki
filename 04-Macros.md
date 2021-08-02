@@ -1,6 +1,6 @@
 # Sibilisp Macros
 
-People often struggle with using macros in their programs. Usually, they ask question like the following ones:
+If you struggle with using macros in your programs, this guide tries to shed some light onto the topic. It gives answers to question like the following ones:
 
 * What are macros?
 * In which situations should macros be used?
