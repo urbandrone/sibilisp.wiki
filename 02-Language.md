@@ -747,12 +747,13 @@ to ease the creation and the usage of trampolines as good as it can.
 Trampolines are created with the help of the `(loop .. )` and `(recur .. )` macros:
 
 ```lisp
-(defun find-parent-node (el css-selector)
-  (loop ((node (getf el 'parent-node)))
-    (cond ((nil? node) el)
-          ((or (eql? node (getf document 'document-element))
-               (.matches node css-selector)) node)
-          :else (recur (getf node 'parent-node)))))
+(defun fibrec (until)
+  (loop ((n 1) (m 1) (r ""))
+    (cond ((>= n until) r)
+          ((= n 1) (recur (+ n m) n (+ n " " n)))
+          :else (recur (+ n m) n (+ r " " n)))))
+
+(fibrec 500) ; => "1 1 2 3 5 8 13 21 34 55 89 144 233 377" 
 ```
 
 # Import/Export
