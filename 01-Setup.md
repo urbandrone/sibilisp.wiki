@@ -14,7 +14,7 @@ This will install Sibilisp itself as well as it's base language Sibilant.
 ### Hello world
 Every programming language needs an "Hello world" style introduction tutorial, right? Here is Sibilisp's. 🙂
 
-Create a new `hello.slisp` file inside the `src/` directory you just created, and open it in your editor of choice*. Write the following into it:
+Create a new `hello.slisp` file inside a `src/` directory, and open it in your editor of choice*. Write the following into it:
 
 ```lisp
 (defconstant *subject* "World")
