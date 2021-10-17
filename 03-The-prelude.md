@@ -558,12 +558,12 @@ Van Laarhoven style lenses for hash and dict structures
 ### hash-lens
 
 > **Signature**  
-> `hash-lens :: Hash H => k -> (H k a, (a -> b)) -> H k b`
+> `hash-lens :: Hash H => (&rest k) -> (H k a, (a -> b)) -> H k b`
 
 ### dict-lens
 
 > **Signature**  
-> `dict-lens :: Dict D => k -> (D k a, (a -> b)) -> D k b`
+> `dict-lens :: Dict D => (&rest k) -> (D k a, (a -> b)) -> D k b`
 
 ### lget
 
