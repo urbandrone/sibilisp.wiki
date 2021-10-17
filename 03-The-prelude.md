@@ -1,7 +1,641 @@
 # The prelude
 
-## Notice
+Sibilisp ships with a Fantasy-Land inspired functional programming toolkit, called the prelude. You can use functions and structures defined in the prelude by importing them directly from `sibilisp/prelude` via Sibilisp's `(use).
 
-The prelude is currently in development but plant for a minial release from **version 0.7.0 upwards**. Until then, in case you are interested what it contains, you can inspect it here: [Prelude](https://github.com/urbandrone/sibilisp/tree/master/prelude)
+## Contents
+* [Logic functions](#logic-functions)
+* [Type checking](#type-checking)
+* [Function-manipulating functions](#function-manipulating-functions)
+* [Generic operations](#generic-operations)
+* [List and MSet operations](#list-and-mset-operations)
+* [Lenses](#lenses)
+* [Algebraic types](#algebraic-types)
+* [Algebraic type coercion](#algebraic-type-coercion)
 
-If you want to play with the utilities, you can already import all of the exported functions and types with `(use "sibilisp/prelude" ... )`. However, please be warned that the code is untested and might crash.
+
+## Logic functions
+Basic functions from combinatorial logic.
+
+### identity
+
+> **Signature**  
+> `identity :: a -> a`
+
+The identity function returns the given argument.
+```lisp
+(identity a)                    ; => a
+```
+
+### constantly
+
+> **Signature**  
+> `constantly :: a -> () -> a`
+
+The constantly function takes a value and returns a constant function that always returns the value.
+```lisp
+(constantly a)                  ; => (() -> a)
+```
+
+
+## Type checking
+Helper functions to check types and collections.
+
+### list-of?
+
+> **Signature**  
+> `list-of? :: List a => (a (a -> Boolean)) -> Boolean`
+
+Takes a list and a predicate function and tests if each element in the list passes the predicate. Returns a boolean.
+```lisp
+(list-of? ls (#-> (string?)))   ; => Boolean
+```
+
+### hash-of?
+
+> **Signature**  
+> `hash-of? :: Hash a => (a (a -> Boolean)) -> Boolean`
+
+Takes a hash and a predicate function and tests if each element in the hash passes the predicate. Returns a boolean.
+```lisp
+(hash-of? hs (#-> (string?)))   ; => Boolean
+```
+
+### dict-of?
+
+> **Signature**  
+> `dict-of? :: Dict a => (a (a -> Boolean)) -> Boolean`
+
+Takes a dict and a predicate function and tests if each element in the dict passes the predicate. Returns a boolean.
+```lisp
+(dict-of? dt (#-> (string?)))   ; => Boolean
+```
+
+### mset-of?
+
+> **Signature**  
+> `mset-of? :: MSet a => (a (a -> Boolean)) -> Boolean` 
+
+Takes a mset and a predicate function and tests if each element in the mset passes the predicate. Returns a boolean.
+```lisp
+(mset-of? ms (#-> (string?)))   ; => Boolean
+```
+
+
+## Function-manipulating functions
+Some higher-order-functions
+
+### converge
+
+> **Signature**  
+> `converge :: ((&rest a) -> b), (list &rest (c -> a)) -> (&rest c) -> b`
+
+Takes a multary function and a list of unary functions and returns a unary function, that passes the given argument through the list of unary functions and passes the resulting values as arguments to the multary function.
+```lisp
+(defun greet (first-name last-name)
+  (+ "Hello " first-name " " last-name))
+
+(call 
+  (converge greet (list (#> (getf 'first)) 
+                        (#> (getf 'last))))
+  (hash :first "John"
+        :last "Doe"))           ; => "Hello, John Doe"
+```
+
+### memoize
+
+> **Signature**  
+> `memoize :: ((&rest a) -> b) -> (&rest a) -> b`
+
+Takes an n-ary function and returns a function that caches and returns the results of calls with equal arguments.
+```lisp
+(defun compute (a b)
+  (.log console (+ "Got: " a " & " b)) ; side effect for demonstation
+  (+ a b))
+
+(defconstant mcompute (memoize compute))
+
+(mcompute 1 2)                  ; => 3, "Got 1 & 2"
+(mcompute 1 2)                  ; => 3
+```
+
+## Generic operations
+Helper functions for working with differnent kinds of structures.
+
+> **Note**  
+> _The term 'unknown type' refers to types that are not part of the runtime. In other words, all of the prelude's algebraic types as well as types that are defined by the programmer fall into this category._
+
+### show
+
+> **Signature**  
+> `show :: a -> String`
+
+Takes a value of any type and returns a string representation of it. Expands the inner fields of structures (if any) into a recursive call to show. If an unknown type is given that implements a `to-string` method, this is called. Otherwise for unknown types, the constructor's name is used.
+```lisp
+(show 1)                        ; => "(number 1)"
+(show "a string")               ; => "(string "a string")"
+(show (hash :a 1))              ; => "(hash :a (number 1))"
+(show (coyo.of 1))              ; => "(coyo (number 1) (function))"
+
+;; --- unknown type
+(deftype foo (x))
+(show (foo 1))                  ; => "(foo)"
+```
+
+### equals
+
+> **Signature**  
+> `equals :: Setoid S => (S a, S a) -> Boolean`
+
+Takes two values of any type and compares them for deep structural and value equality. This means that for example a list with the numbers 1, 2, and 3, is considered equal to itself as well as to any list that has the same `length` and contains the same numbers. If two unknown types are given and the first type implements an `equals` method, it is used for comparison. If the type is unknown and no equals method is implemented, `false` is returned.
+```lisp
+(equals 1 1)                    ; => true
+(equals "a" "a")                ; => true
+(equals "a" "A")                ; => false
+
+(let ((a (list 1 2 3))
+      (b (list 1 2 3)))
+  (equals a b))                 ; => true
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo equals (a)
+  (and (.is foo a)
+       (eql? (getf this 'x)
+             (getf a 'x))))
+
+(let ((a (foo 1))
+      (b (foo 1)))
+  (equals a b))                 ; => true
+```
+
+### concatenate
+
+> **Signature**  
+> `concatenate :: Semigroup S => (S a, S a) -> S a`
+
+Takes two values of any type that belong to the same `Semigroup` (_string, function, list, mset, hash, dict, future, unknown_) and concatenates them together. If unknown types are given and the first type implements a `concat` method, it is used for concatenation. If a type does not belong to a semigroup, an error is thrown.
+```lisp
+(concatenate "a" "b")                ; => "ab"
+(concatenate (list 1) (list 2 3))    ; => (list 1 2 3)
+
+;; --- unknown type
+(deftype sum (x))
+(defmethod sum concat (a)
+  (if (.is sum a)
+      (sum (+ (getf this 'x) 
+              (getf a 'x)))))
+
+(concatenate (sum 1) (sum 2))        ; => (sum 3)   
+```
+
+### map
+
+> **Signature**  
+> `map :: Functor F => (F a, (a -> b)) -> F b`
+
+Takes a value of any type that belongs to the `Functor` types (_function, list, mset, hash, dict, future, unknown_) and a function in the shape `(a -> b)` and projects the function over the value in the functor. If an unknown type is given and it implements a `map` method, it is used for projecting the function over the value. If a type is not a functor, an error is thrown.
+```lisp
+(let ((a (list 1 2 3))
+      (f (#-> (+ 1))))
+  (map a f))                    ; => (list 2 3 4)
+
+(let ((a (#-> (.split "")))
+      (b (#-> (.reverse))))
+  (map a b))                    ; => (lambda (x) (.reverse (.split x "")))
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo map (f)
+  (foo (f (getf this 'x))))
+
+(map (foo 1) (#-> (+ 1)))       ; => (foo 2)
+```
+
+### ap
+
+> **Signature**  
+> `ap :: Functor F, Applicable A => (F a, A (a -> b)) -> F b`
+
+Takes two values of any type that belong to the `Functor` types (_function, list, mset, hash, dict, future, unknown_) and the `Applicable` types (_function, list, mset, hash, dict, future, unknown_) and applies the functions in the applicable to the values in the functor. If unknown types are given and the first and the first type implements a `ap` method, it is used for application. If the first type is not a functor, an error is thrown.
+```lisp
+(defun add (n) (#-> (+ n)))
+(defun mul (n) (#-> (* n)))
+
+(let ((f (list (add 1) (mul 2))))
+  (ap (list 1 2 3) f))          ; => (list 4 6 8)
+
+(let ((f (hash :a (add 1) :b (mul 2))))
+  (ap (hash :a 1 :b 2 :c 3) f)) ; => (hash :a 2 :b 4 :c 3)
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo map (f)
+  (foo (f (getf this 'x))))
+(defmethod foo ap (f)
+  (foo (call (getf this 'x) (getf f 'x))))
+
+(ap (foo 1) (foo (#-> (+ 1))))  ; => (foo 2)
+```
+
+### flat-map / chain
+
+> **Signature**  
+> `flat-map :: (M a, (a -> M b)) -> M b`  
+> `chain :: (M a, (a -> M b)) -> M b`
+
+Takes a value of any type that belongs to the `Monad` types (_function, list, future, unknown_) and a function in the shape `Monad M. (a -> M b)` and projects the function over the value in the monad. If an unknown type is given and it implements a `flat-map` or `chain` method, it is used for projecting the function over the value. If a type is not a monad, an error is thrown.
+```lisp
+(let ((a (list 1 2 3))
+      (f (#-> (+ 1) (list))))
+  (chain a f))                  ; => (list 2 3 4)
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo flat-map (f)
+  (f (getf this 'x)))
+
+(chain (foo 1) (#-> (+ 1) (foo))) ; => (foo 2)
+```
+
+### contramap
+
+> **Signature**  
+> `contramap :: Contravariant C => (C a, (a -> b)) -> C b`
+
+Takes a value of any type that belongs to the `Contravariant Functor` types (_list, mset, future, unknown_) and a function in the shape `(a -> b)` and projects the function over the value in the contravariant functor. If an unknown type is given and it implements a `contramap` method, it is used for projecting the function over the value. If a type is not a contravariant functor, an error is thrown.
+```lisp
+(let ((a (list))
+      (f (#> 1)))
+  (contramap a f))              ; => (list 1)
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo contramap (f)
+  (ternary (not (mod (getf this 'x) 3))
+           (foo (f))
+           (foo (getf this 'x))))
+
+(contramap (foo 1) (#> 2))      ; => (foo 1)
+(contramap (foo 9) (#> 2))      ; => (foo 2)
+```
+
+### bimap
+
+> **Signature**  
+> `bimap :: Bifunctor B => (B a c, (a -> b), (c -> d)) -> B b d`
+
+Takes a value of any type that belongs to the `Bifunctor` types (_list, mset, future, unknown_) and two functions of which the first one has the shape `(() -> a)` and the second one has the shape `(a -> b)`. Projects the first function if the type is empty (contravariant) and the second one if the type is not empty (functor). If an unknown type is given and it implements a `.bimap` method, it is used for projection. If a type is not a bifunctor, an error is thrown.
+```lisp
+(let ((a (list))
+      (f (#> 1))
+      (g (#> #0)))
+  (bimap a f g))                ; => (list 1)
+
+(let ((a (list 2))
+      (f (#> 1))
+      (g (#> #0)))
+  (bimap a f g))                ; => (list 2)
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo bimap (f g)
+  (ternary (mod (getf this 'x) 3)
+           (foo (f (getf this 'x)))
+           (foo (g))))
+
+(bimap (foo 1) (#> 3) (#> #0))  ; => (foo 1)
+(bimap (foo 9) (#> 3) (#> #0))  ; => (foo 3)
+```
+
+### promap
+
+> **Signature**  
+> `promap :: Profunctor P => (P (b -> c), (a -> b), (c -> d)) -> P (a -> d)`
+
+Takes a value of any type that belongs to the `Profunctor` types (_function, unknown_) and two functions of which the first one has the shape `(a -> b)` and the second one has the shape `(c -> d)`, returning a profunctor that contains the projection from  the first function into the profunctor and then the result into the second function. If an unknown type is given and it implements a `.promap` method, it is used for projection. If a type is not a profunctor, an error is thrown.
+```lisp
+(let ((f (#> 3))
+      (g (#-> (* 3)))
+      (h (#-> (+ 1))))
+  (promap g f h))               ; (lambda () (+ 1 (* 3 3)))
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo promap (f g)
+  (let ((x (getf this 'x)))
+    (foo (#-> (f) (x) (g)))))
+
+(bimap (foo (#-> (+ ", ")))
+       (#> "Hello")
+       (#-> (+ "World")))  ; => (foo (lambda () "Hello, World"))
+```
+
+### reduce
+
+> **Signature**  
+> `reduce :: Foldable F => (F a, ((b, a) -> b), b) -> b`
+
+Takes a value of any type that belongs to the `Foldable` types (_list, mset, unknown_), a function of the shape `((a, b) -> b)` and a seed value that becomes `a`. Uses the function to accumulate the value inside the foldable into the seed value. If an unknown type is given and it implements a `.reduce` method, it is used for reduction. If a type is not a foldable, an error is thrown.
+```lisp
+(let ((a (list 1 2 3))
+      (f (#(s n) (+ s n))))
+  (reduce a f 0))           ; => 6
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo reduce (f a)
+  (f a (getf this 'x)))
+
+(reduce (foo 1)
+        (#(a b) (+ 2 a b))
+        3)                 ; => 6
+```
+
+### fold-map
+
+> **Signature**  
+> `fold-map :: Foldable F, Semigroup S => (F a, (a -> S b)) -> S b`
+
+Takes a value of any type that belongs to the `Foldable` types (_list, mset, unknown_) and a function in the shape `Semigroup S. (a -> S b)`. Uses the function to accumulate the value inside the foldable into a semigroup returned by the function. If an unknown type is given and it implements a `.fold-map` method, it is used for reduction, otherwise `.reduce`. If a type is not a foldable, an error is thrown.
+```lisp
+(deftype sum (n))
+(defmethod sum concat (s)
+  (sum (+ (getf s 'n) (getf this 'n))))
+
+(fold-map (list 1 2 3) (#-> (+ 1) (sum))) ; => (sum 9)
+```
+
+### fold
+
+> **Signature**  
+> `fold :: Foldable F, Semigroup S => (F a, (a -> S b)) -> S b`
+
+Takes a value of any type that belongs to the `Foldable` types (_list, mset, unknown_) and a function that lifts a value into a Semigroup. Accumulates the value inside the foldable into the semigroup. If an unknown type is given and it implements a `.fold` method, it is used for reduction. If a type is not a foldable, an error is thrown.
+```lisp
+(deftype sum (n))
+(defmethod sum concat (s)
+  (sum (+ (getf s 'n) (getf this 'n))))
+
+(fold (list 1 2 3) sum)           ; => (sum 6)
+```
+
+### traverse
+
+> **Signature**  
+> `traverse :: Traversable T, Applicative A => (T a, (b -> A b), (a -> A b)) -> A T b`
+
+Takes a value of any type that belongs to the `Traversable` types (_list, mset, unknown_), a function that lifts a value into an Applicative and a transformer function of the shape `Applicative A. (a -> A b)`. Traverses the traversable with the transformer function. If an unknown type is given and it implements a `.traverse` method, it is used for traversal. If a type is not a traversable, an error is thrown.
+```lisp
+(deftype foo (n))
+(defmethod foo map (f)
+  (foo (f (getf this 'n))))
+(defmethod foo ap (ff)
+  (foo (call (getf this 'n) (getf ff 'n))))
+
+(traverse (list 1 2 3)
+          foo.lift 
+          (#(n) (foo (+ n 1))))     ; => (foo (list 2 3 4))
+```
+
+### sequence
+
+> **Signature**  
+> `sequence :: Traversable T, Applicative A => (T A a, (b -> A b)) -> A T b`
+
+Takes a value of any type that belongs to the `Traversable` types (_list, mset, unknown_) and a function that lifts a value into an Applicative. Inverts the shape of the traversable and the values in it. If an unknown type is given and it implements a `.sequence` method, it is used for traversal. If a type is not a traversable, an error is thrown.
+```lisp
+(deftype foo (n))
+(defmethod foo map (f)
+  (foo (f (getf this 'n))))
+(defmethod foo ap (ff)
+  (foo (call (getf this 'n) (getf ff 'n))))
+
+(sequence (list (foo 1) (foo 2) (foo 3))
+          foo)                      ; => (foo (list 1 2 3))
+```
+
+### alt
+
+> **Signature**  
+> `alt :: Alt A => (A a, A a) -> A a`
+
+Takes two values that belongs to the `Alt` types (_list, mset, unknown_) of which the first is the value and the second is the fallback value. Returns the fallback value if the given value is empty. If an unknown type is given and it implements a `.alt` method, it is used for selection. If a type is not an alt, an error is thrown.
+```lisp
+(let ((a (list))
+      (fallback (list 2)))
+  (alt a fallback))                 ; => (list 2)
+
+(let ((a (list 1))
+      (fallback (list 2)))
+  (alt a fallback))                 ; => (list 1)
+
+;; --- unknown type
+(deftype foo (x))
+(defmethod foo alt (f)
+  (if (nothing? (getf this 'x))
+      f
+      this))
+
+(alt (foo nil) (foo 2))             ; => (foo 2)
+(alt (foo 1) (foo 2))               ; => (foo 1)
+```
+
+### clone
+
+> **Signature**  
+> `clone :: a -> a`
+
+Takes a value of any type that is clonable (_string, number, function, boolean, nil, void, list, mset, hash, dict, date, regex, unknown_) and returns clone of it. Primitive types are not cloned since they are compared by value, complex types are cloned recursively. If a non clonable type is given, an error is thrown.
+```lisp
+(let ((a (list 1 2 3)))
+  (clone a))                        ; => (list 1 2 3)
+```
+
+## List and MSet operations
+Functions that handle collections
+
+### zip
+
+> **Signature**  
+> `zip :: List L => (L a, L b) -> L L c`  
+> `zip :: Mset M => (M a, M b) -> L L c`
+
+
+### unzip
+
+> **Signature**  
+> `unzip :: List L => L L a -> L L b `
+
+
+### find
+
+> **Signature**  
+> `find :: List L, Maybe M => (L a, (a -> Boolean)) -> M a`  
+> `find :: Mset L, Maybe M => (L a, (a -> Boolean)) -> M a`
+
+### filter / select
+
+> **Signature**  
+> `filter :: List L => (L a, (a -> Boolean)) -> L a`  
+> `filter :: Mset M => (M a, (a -> Boolean)) -> M a`  
+> `select :: List L => (L a, (a -> Boolean)) -> L a`  
+> `select :: Mset M => (M a, (a -> Boolean)) -> M a`
+
+### reject
+
+> **Signature**  
+> `reject :: List L => (L a, (a -> Boolean)) -> L a`  
+> `reject :: Mset M => (M a, (a -> Boolean)) -> M a`
+
+### unique
+
+> **Signature**  
+> `unique :: List L => L a -> L a`  
+> `unique :: Mset M => M a -> M a`
+
+### union
+
+> **Signature**  
+> `union :: List L => (L a, L a) -> L a`  
+> `union :: Mset M => (M a, M a) -> M a`
+
+### intersection
+
+> **Signature**  
+> `intersection :: List L => (L a, L a) -> L a`  
+> `intersection :: Mset M => (M a, M a) -> M a`
+
+### difference
+
+> **Signature**  
+> `difference :: List L => (L a, L a) -> L a`  
+> `difference :: Mset M => (M a, M a) -> M a`
+
+### take
+
+> **Signature**  
+> `take :: List L => (L a, Number) -> L a`  
+> `take :: Mset M => (M a, Number) -> M a`
+
+### drop
+
+> **Signature**  
+> `drop :: List L => (L a, Number) -> L a`  
+> `drop :: Mset M => (M a, Number) -> M a`
+
+### partition
+
+> **Signature**  
+> `partition :: List L => (L a, Number) -> L L a`  
+> `partition :: Mset M => (M a, Number) -> M L a`
+
+### partition-with
+
+> **Signature**  
+> `partition-with :: List L => (L a, (a -> Boolean)) -> L L a`  
+> `partition-with :: Mset M => (M a, (a -> Boolean)) -> M L a`
+
+### keep
+
+> **Signature**  
+> `keep :: List L => L a -> L a`  
+> `keep :: Mset M => M a -> M a`
+
+
+## Lenses
+Van Laarhoven style lenses for hash and dict structures
+
+### create-lens
+
+> **Signature**  
+> ```
+> create-lens :: (((k, a k y) -> y), ((k, y, a k y) -> a k y)) ->
+>                k ->
+>                (a k y, (y -> z)) -> 
+>                a k z
+> ```
+
+### hash-lens
+
+> **Signature**  
+> `hash-lens :: Hash H => k -> (H k a, (a -> b)) -> H k b`
+
+### dict-lens
+
+> **Signature**  
+> `dict-lens :: Dict D => k -> (D k a, (a -> b)) -> D k b`
+
+### lget
+
+> **Signature**  
+> `lget :: (a k y, ((a k y, (y -> z)))) -> a k z`
+
+### lset
+
+> **Signature**  
+> `lset :: (a k y, ((a k y, (y -> z))), z) -> a k z`
+
+### lmap
+
+> **Signature**  
+> `lmap :: (a k y, ((a k y, (y -> z))), (y -> z)) -> a k z`
+
+
+## Algebraic types
+Common algebraic types, ready to use.
+
+### coyo
+
+### io
+
+### task
+
+### maybe
+
+### maybe-transformer
+
+### either
+
+### either-transformer
+
+### proof
+
+### proof-transformer
+
+
+## Algebraic type coercion
+Operations that transform an algebraic type into another algebraic type.
+
+### coyo-as-io
+
+### coyo-as-maybe
+
+### coyo-as-either
+
+### coyo-as-proof
+
+### coyo-as-task
+
+### maybe-as-either
+
+### maybe-as-proof
+
+### maybe-as-task
+
+### either-as-maybe
+
+### either-as-proof
+
+### either-as-task
+
+### proof-as-maybe
+
+### proof-as-either
+
+### proof-as-task
+
+### io-as-task
+
+------
+![GitHub license](https://img.shields.io/npm/l/sibilisp?color=527A8F) ![NPM version](https://img.shields.io/npm/v/sibilisp?color=4f6376)
+![Github stars](https://img.shields.io/github/stars/urbandrone/sibilisp?color=393545) ![NPM downloads](https://img.shields.io/npm/dm/sibilisp?color=335A70)
