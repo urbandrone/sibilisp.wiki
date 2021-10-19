@@ -347,7 +347,7 @@ const addFive = function (n) {
 
 #### Function arguments
 
-Sibilisp's functions do support positional and rest parameters, the same way JavaScript does.
+Sibilisp's functions do support positional and rest parameters, the same way JavaScript does. *Since Version 0.8.0* Sibilisp also supports default arguments.
 
 ```lisp
 (defun div-zero-safe (a b ...rest)
@@ -361,8 +361,14 @@ For positional arguments, a default value can be set through the `(default .. )`
 `(div-zero-safe .. )` function can be rewritten with it like this:
 
 ```lisp
+;; Default arguments before 0.8.0
 (defun div-zero-safe (a b ...rest)
   (default a 1 b 1)
+  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
+    (/ a b ...ns)))
+
+;; Default arguments since 0.8.0
+(defun div-zero-safe ((a 1) (b 1) ...rest)
   (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
     (/ a b ...ns)))
 ```
@@ -380,7 +386,7 @@ object, it is possible to do this:
 To destructure a `(list .. )`, use square brackets instead of curly ones:
 
 ```lisp
-(defun sum-first-two ([ a b])
+(defun sum-first-two ([ a b ])
   (+ a b))
 
 (sum-first-two (list 5 10)) ; => 15
@@ -404,7 +410,7 @@ For example:
 Works equally:
 ```lisp
 (defun zip-with (fn a-list b-list)
-  (.map a-list (# (item index)
+  (.map a-list (#(item index)
                  (fn item (getf b-list index))))
 ```
 
