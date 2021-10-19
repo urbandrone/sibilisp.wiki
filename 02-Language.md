@@ -347,7 +347,7 @@ const addFive = function (n) {
 
 #### Function arguments
 
-Sibilisp's functions do support positional and rest parameters, the same way JavaScript does. *Since Version 0.8.0* Sibilisp also supports default arguments.
+Sibilisp's functions do support positional and rest parameters, the same way JavaScript does.
 
 ```lisp
 (defun div-zero-safe (a b ...rest)
@@ -357,8 +357,7 @@ Sibilisp's functions do support positional and rest parameters, the same way Jav
        ...ns)))
 ```
 
-For positional arguments, a default value can be set through the `(default .. )` macro. The aforementioned
-`(div-zero-safe .. )` function can be rewritten with it like this:
+For positional arguments, a default value can be set through the `(default .. )` macro. Since Version 0.8.0 Sibilisp supports default arguments without `(default .. )`. The aforementioned `(div-zero-safe .. )` function can be rewritten with it like this:
 
 ```lisp
 ;; Default arguments before 0.8.0
