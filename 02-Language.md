@@ -397,7 +397,7 @@ Lambdas are anonymous functions, which are often useful in JavaScript (for
 example `array.map(function (item) { .. })`). Sibilisp allows to create lambda functions in two ways: Using the `(lambda ..)` macro or it's alias `(# ..)`. 
 
 > Lambdas have the same capabilities in regards to arguments and destructuring 
-> that functions defined with `(defun .. )` have.
+> that functions defined with `(defun .. )` have with the exception of default arguments without using the `(default .. )` macro.
 
 For example:
 ```lisp
