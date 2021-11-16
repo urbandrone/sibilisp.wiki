@@ -1,6 +1,10 @@
 # The prelude
 
-Sibilisp ships with a Fantasy-Land inspired functional programming toolkit, called the prelude. You can use functions and structures defined in the prelude by importing them directly from `sibilisp/prelude` via Sibilisp's `(use).
+Sibilisp ships with a Fantasy-Land inspired functional programming toolkit, called the prelude. You can use functions and structures defined in the prelude by importing them directly from `sibilisp/prelude` via Sibilisp's `(use)`.
+
+```lisp
+(use "sibilisp/prelude" identity map)
+```
 
 ## Contents
 * [Logic functions](#logic-functions)
