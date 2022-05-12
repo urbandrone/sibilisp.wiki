@@ -47,7 +47,7 @@ Helper functions to check types and collections.
 ### list-of?
 
 > **Signature**  
-> `list-of? :: List a => (a (a -> Boolean)) -> Boolean`
+> `list-of? :: List L => (L a (a -> Boolean)) -> Boolean`
 
 Takes a list and a predicate function and tests if each element in the list passes the predicate. Returns a boolean.
 ```lisp
@@ -57,7 +57,7 @@ Takes a list and a predicate function and tests if each element in the list pass
 ### hash-of?
 
 > **Signature**  
-> `hash-of? :: Hash a => (a (a -> Boolean)) -> Boolean`
+> `hash-of? :: Hash H => (H a (a -> Boolean)) -> Boolean`
 
 Takes a hash and a predicate function and tests if each element in the hash passes the predicate. Returns a boolean.
 ```lisp
@@ -67,7 +67,7 @@ Takes a hash and a predicate function and tests if each element in the hash pass
 ### dict-of?
 
 > **Signature**  
-> `dict-of? :: Dict a => (a (a -> Boolean)) -> Boolean`
+> `dict-of? :: Dict D => (D a (a -> Boolean)) -> Boolean`
 
 Takes a dict and a predicate function and tests if each element in the dict passes the predicate. Returns a boolean.
 ```lisp
@@ -77,7 +77,7 @@ Takes a dict and a predicate function and tests if each element in the dict pass
 ### mset-of?
 
 > **Signature**  
-> `mset-of? :: MSet a => (a (a -> Boolean)) -> Boolean` 
+> `mset-of? :: MSet M => (M a (a -> Boolean)) -> Boolean` 
 
 Takes a mset and a predicate function and tests if each element in the mset passes the predicate. Returns a boolean.
 ```lisp
