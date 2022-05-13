@@ -339,7 +339,7 @@ Takes a value of any type that belongs to the `Profunctor` types (_function, unk
 > **Signature**  
 > `reduce :: Foldable F => (F a, ((b, a) -> b), b) -> b`
 
-Takes a value of any type that belongs to the `Foldable` types (_list, mset, unknown_), a function of the shape `((a, b) -> b)` and a seed value that becomes `a`. Uses the function to accumulate the value inside the foldable into the seed value. If an unknown type is given and it implements a `.reduce` method, it is used for reduction. If a type is not a foldable, an error is thrown.
+Takes a value of any type that belongs to the `Foldable` types (_list, mset, unknown_), a function of the shape `((a, b) -> a)` and a seed value that becomes `a`. Uses the function to accumulate the value inside the foldable into the seed value. If an unknown type is given and it implements a `.reduce` method, it is used for reduction. If a type is not a foldable, an error is thrown.
 ```lisp
 (let ((a (list 1 2 3))
       (f (#(s n) (+ s n))))
@@ -360,7 +360,7 @@ Takes a value of any type that belongs to the `Foldable` types (_list, mset, unk
 > **Signature**  
 > `fold-map :: Foldable F, Semigroup S => (F a, (a -> S b)) -> S b`
 
-Takes a value of any type that belongs to the `Foldable` types (_list, mset, unknown_) and a function in the shape `Semigroup S. (a -> S b)`. Uses the function to accumulate the value inside the foldable into a semigroup returned by the function. If an unknown type is given and it implements a `.fold-map` method, it is used for reduction, otherwise `.reduce`. If a type is not a foldable, an error is thrown.
+Takes a value of any type that belongs to the `Foldable` types (_list, mset, unknown_) and a function in the shape `Semigroup S => (a -> S b)`. Uses the function to accumulate the value inside the foldable into a semigroup returned by the function. If an unknown type is given and it implements a `.fold-map` method, it is used for reduction, otherwise `.reduce` is used. If a type is not a foldable, an error is thrown.
 ```lisp
 (deftype sum (n))
 (defmethod sum concat (s)
@@ -462,8 +462,9 @@ Functions that handle collections
 
 > **Signature**  
 > `zip :: List L => (L a, L b) -> L L c`  
-> `zip :: Mset M => (M a, M b) -> L L c`
+> `zip :: Mset M, List L => (M a, M b) -> L L c`
 
+Takes two collections and packs them together into a list of lists of key-value pairs. Uses the contents of the first list for the keys and the contents of the second list as values. Only produces pairs up to the length of the shortest list.
 
 ### unzip
 
@@ -477,6 +478,8 @@ Functions that handle collections
 > `find :: List L, Maybe M => (L a, (a -> Boolean)) -> M a`  
 > `find :: Mset L, Maybe M => (L a, (a -> Boolean)) -> M a`
 
+Takes a collection and a predicate function and returns a `maybe.some` wit hthe first item that satisfies the predicate or a `maye.nothing` if no item is found.
+
 ### filter / select
 
 > **Signature**  
@@ -485,11 +488,15 @@ Functions that handle collections
 > `select :: List L => (L a, (a -> Boolean)) -> L a`  
 > `select :: Mset M => (M a, (a -> Boolean)) -> M a`
 
+Takes a collection and a predicate function and returns a collection of the same type containing all items that pass the predicate function.
+
 ### reject
 
 > **Signature**  
 > `reject :: List L => (L a, (a -> Boolean)) -> L a`  
 > `reject :: Mset M => (M a, (a -> Boolean)) -> M a`
+
+The opposite of `filter/select`, takes a collection and a predicate function and returns a collection of the same type containing all items the did not pass the predicate function.
 
 ### unique
 
