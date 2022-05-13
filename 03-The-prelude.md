@@ -478,7 +478,7 @@ Takes two collections and packs them together into a list of lists of key-value 
 > `find :: List L, Maybe M => (L a, (a -> Boolean)) -> M a`  
 > `find :: Mset L, Maybe M => (L a, (a -> Boolean)) -> M a`
 
-Takes a collection and a predicate function and returns a `maybe.some` wit hthe first item that satisfies the predicate or a `maye.nothing` if no item is found.
+Takes a collection and a predicate function and returns a `maybe.some` with the first item that satisfies the predicate or a `maye.nothing` if no item is found.
 
 ### filter / select
 
@@ -504,11 +504,15 @@ The opposite of `filter/select`, takes a collection and a predicate function and
 > `unique :: List L => L a -> L a`  
 > `unique :: Mset M => M a -> M a`
 
+Takes a collection and returns a collection of the same type that contains only unique items. This function is mainly useful for lists, since msets usually only contain unique items by default.
+
 ### union
 
 > **Signature**  
 > `union :: List L => (L a, L a) -> L a`  
 > `union :: Mset M => (M a, M a) -> M a`
+
+Takes two collections and returns a collection of the same type that is the union of both collections.
 
 ### intersection
 
@@ -516,17 +520,23 @@ The opposite of `filter/select`, takes a collection and a predicate function and
 > `intersection :: List L => (L a, L a) -> L a`  
 > `intersection :: Mset M => (M a, M a) -> M a`
 
+Takes two collections and returns a collection of the same type that only contains items found in both collections.
+
 ### difference
 
 > **Signature**  
 > `difference :: List L => (L a, L a) -> L a`  
 > `difference :: Mset M => (M a, M a) -> M a`
 
+Takes two collections and returns a collection of the same type that only contains items found in either the first or second collection but not in both.
+
 ### take
 
 > **Signature**  
 > `take :: List L => (L a, Number) -> L a`  
 > `take :: Mset M => (M a, Number) -> M a`
+
+Takes a collection and a number and returns a collection of the same type containing as much items from the beginning of the given collection as the number indicates.
 
 ### drop
 
