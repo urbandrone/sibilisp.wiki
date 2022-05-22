@@ -465,6 +465,11 @@ Functions that handle collections
 > `zip :: Mset M, List L => (M a, M b) -> L L c`
 
 Takes two collections and packs them together into a list of lists of key-value pairs. Uses the contents of the first list for the keys and the contents of the second list as values. Only produces pairs up to the length of the shortest list.
+```lisp
+(let ((a (list 1 2 3))
+      (b (list 'a 'b 'c)))
+  (zip a b))                        ; => (list (list 1 'a) (list 2 'b) (list 3 'c))
+```
 
 ### unzip
 
@@ -479,6 +484,11 @@ Takes two collections and packs them together into a list of lists of key-value 
 > `find :: Mset L, Maybe M => (L a, (a -> Boolean)) -> M a`
 
 Takes a collection and a predicate function and returns a `maybe.some` with the first item that satisfies the predicate or a `maye.nothing` if no item is found.
+```lisp
+(let ((a (list 1 2 3))
+      (f (#-> (< 2))))
+  (find a f))                       ; => (maybe.some 1)
+```
 
 ### filter / select
 
@@ -489,6 +499,11 @@ Takes a collection and a predicate function and returns a `maybe.some` with the 
 > `select :: Mset M => (M a, (a -> Boolean)) -> M a`
 
 Takes a collection and a predicate function and returns a collection of the same type containing all items that pass the predicate function.
+```lisp
+(let ((a (list 1 2 3))
+      (f (#-> (<= 2))))
+  (filter a f))                     ; => (list 1 2)
+```
 
 ### reject
 
@@ -497,6 +512,11 @@ Takes a collection and a predicate function and returns a collection of the same
 > `reject :: Mset M => (M a, (a -> Boolean)) -> M a`
 
 The opposite of `filter/select`, takes a collection and a predicate function and returns a collection of the same type containing all items the did not pass the predicate function.
+```lisp
+(let ((a (list 1 2 3))
+      (f (#-> (<= 2))))
+  (reject a f))                     ; => (list 3)
+```
 
 ### unique
 
@@ -505,6 +525,10 @@ The opposite of `filter/select`, takes a collection and a predicate function and
 > `unique :: Mset M => M a -> M a`
 
 Takes a collection and returns a collection of the same type that contains only unique items. This function is mainly useful for lists, since msets usually only contain unique items by default.
+```lisp
+(let ((a (list 1 2 2 3 1 1 2 3)))
+  (uniqe a))                      ; => (list 1 2 3)
+```
 
 ### union
 
@@ -513,6 +537,11 @@ Takes a collection and returns a collection of the same type that contains only 
 > `union :: Mset M => (M a, M a) -> M a`
 
 Takes two collections and returns a collection of the same type that is the union of both collections.
+```lisp
+(let ((a (list 1 2 3))
+      (b (list 1 3 5)))
+  (union a b))                     ; => (list 1 2 3 5)
+```
 
 ### intersection
 
@@ -521,6 +550,11 @@ Takes two collections and returns a collection of the same type that is the unio
 > `intersection :: Mset M => (M a, M a) -> M a`
 
 Takes two collections and returns a collection of the same type that only contains items found in both collections.
+```lisp
+(let ((a (list 1 2 3))
+      (b (list 1 3 5)))
+  (intersection a b))              ; => (list 1 3)
+```
 
 ### difference
 
@@ -529,6 +563,11 @@ Takes two collections and returns a collection of the same type that only contai
 > `difference :: Mset M => (M a, M a) -> M a`
 
 Takes two collections and returns a collection of the same type that only contains items found in either the first or second collection but not in both.
+```lisp
+(let ((a (list 1 2 3))
+      (b (list 1 3 5)))
+  (difference a b))                     ; => (list 2 5)
+```
 
 ### take
 
@@ -537,6 +576,10 @@ Takes two collections and returns a collection of the same type that only contai
 > `take :: Mset M => (M a, Number) -> M a`
 
 Takes a collection and a number and returns a collection of the same type containing as much items from the beginning of the given collection as the second argument indicates.
+```lisp
+(let ((a (list 1 2 3)))
+  (take a 2))                         ; => (list 1 2)
+```
 
 ### drop
 
@@ -545,6 +588,10 @@ Takes a collection and a number and returns a collection of the same type contai
 > `drop :: Mset M => (M a, Number) -> M a`
 
 Takes a collection and a number and returns a collection of the same type where as many items from the beginning of the collection as the second argument indicates are dropped.
+```lisp
+(let ((a (list 1 2 3)))
+  (drop a 2))                         ; => (list 3)
+```
 
 ### partition
 
@@ -552,7 +599,11 @@ Takes a collection and a number and returns a collection of the same type where 
 > `partition :: List L => (L a, Number) -> L L a`  
 > `partition :: Mset M => (M a, Number) -> M L a`
 
-Takes a  collection and a number and returns a collection of the same type which itself contains lists with as many items inside as the second argument defines.
+Takes a  collection and a number and returns a collection of the same type which itself contains lists with as many items inside as the second argument defines. If the (rest) collection cannot be partitioned according to the second argument, a shorter partition is created.
+```lisp
+(let ((a (list 1 2 3 4 5)))
+  (partition a 3))                    ; => (list (list 1 2 3) (list 4 5))
+```
 
 ### partition-with
 
@@ -560,11 +611,24 @@ Takes a  collection and a number and returns a collection of the same type which
 > `partition-with :: List L => (L a, (a -> Boolean)) -> L L a`  
 > `partition-with :: Mset M => (M a, (a -> Boolean)) -> M L a`
 
+Works like `partition`, but takes a predicate function and creates new partitions whenever the predicate changes it's return value.
+```lisp
+(let ((a (list 1 2 3 4 5))
+      (f (#-> (mod 3) (eql? 0))))
+  (partition-with a f))              ; => (list (list 1 2) (list 3) (list 4 5))
+```
+
 ### keep
 
 > **Signature**  
 > `keep :: List L => L a -> L a`  
 > `keep :: Mset M => M a -> M a`
+
+Takes a collection and returns a collection of the same type with all `nil` or `void` items removed.
+```lisp
+(let ((a (list 1 (nil) 3)))
+  (keep a))                          ; => (list 1 3)
+```
 
 
 ## Lenses
