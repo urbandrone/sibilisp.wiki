@@ -536,7 +536,7 @@ Takes two collections and returns a collection of the same type that only contai
 > `take :: List L => (L a, Number) -> L a`  
 > `take :: Mset M => (M a, Number) -> M a`
 
-Takes a collection and a number and returns a collection of the same type containing as much items from the beginning of the given collection as the number indicates.
+Takes a collection and a number and returns a collection of the same type containing as much items from the beginning of the given collection as the second argument indicates.
 
 ### drop
 
@@ -544,11 +544,15 @@ Takes a collection and a number and returns a collection of the same type contai
 > `drop :: List L => (L a, Number) -> L a`  
 > `drop :: Mset M => (M a, Number) -> M a`
 
+Takes a collection and a number and returns a collection of the same type where as many items from the beginning of the collection as the second argument indicates are dropped.
+
 ### partition
 
 > **Signature**  
 > `partition :: List L => (L a, Number) -> L L a`  
 > `partition :: Mset M => (M a, Number) -> M L a`
+
+Takes a  collection and a number and returns a collection of the same type which itself contains lists with as many items inside as the second argument defines.
 
 ### partition-with
 
