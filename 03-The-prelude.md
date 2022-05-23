@@ -632,7 +632,7 @@ Takes a collection and returns a collection of the same type with all `nil` or `
 
 
 ## Lenses
-Van Laarhoven style lenses for hash and dict structures
+Van Laarhoven style lenses for hash and dict structures. Lenses are a non-destructive and pure way to work with data structures like hashes.
 
 ### create-lens
 
@@ -644,30 +644,65 @@ Van Laarhoven style lenses for hash and dict structures
 >                a k z
 > ```
 
+Takes a getter and a setter function and returns a lens. Useful to create new types of lenses for new structures (also see `hash-lens` and `dict-lens`).
+
 ### hash-lens
 
 > **Signature**  
 > `hash-lens :: Hash H => (&rest k) -> (H k a, (a -> b)) -> H k b`
+
+Takes a variadic amount of "keys" and returns a lens for each "key" that works on hash structures.
+```lisp
+(defconstant **L (hash-lens 'first 'last))
+```
 
 ### dict-lens
 
 > **Signature**  
 > `dict-lens :: Dict D => (&rest k) -> (D k a, (a -> b)) -> D k b`
 
+Like `hash-lens`, but the resulting lenses work on dict structures instead.
+```lisp
+(defconstant **L (dict-lens 'first 'last))
+```
+
 ### lget
 
 > **Signature**  
-> `lget :: (a k y, ((a k y, (y -> z)))) -> a k z`
+> `lget :: (a k y, ((a k y, (y -> z)))) -> z`
+
+Takes a structure and a lens and returns the value inside the structure.
+```lisp
+(defconstant **L (hash-lens 'first))
+(let ((u (hash :first "John" :last "Doe")))
+  (lget u **L.first))                 ; => "John"
+```
 
 ### lset
 
 > **Signature**  
 > `lset :: (a k y, ((a k y, (y -> z))), z) -> a k z`
 
+Takes a structure, a lens and a value and returns a new structure of the same type with the key set to the new value.
+```lisp
+(defconstant **L (hash-lens 'first))
+(let ((u (hash :first "John" :last "Doe")))
+  (lset u **L.first "Adam"))          ; => (hash :first "Adam" :last "Doe")
+```
+
 ### lmap
 
 > **Signature**  
 > `lmap :: (a k y, ((a k y, (y -> z))), (y -> z)) -> a k z`
+
+Takes a structure, a lens and a function. Projects the function over the value in the structure and returns a new structure of the same type with the new value.
+```lisp
+(defconstant **L (hash-lens 'first))
+(let ((u (hash :first "John" :last "Doe")))
+  (lmap u                            ; => (hash :first "JOHN" :last "Doe") 
+        **L.first 
+        (#-> (.to-upper-case))))
+```
 
 
 ## Algebraic types
