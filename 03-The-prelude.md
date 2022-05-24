@@ -710,9 +710,67 @@ Common algebraic types, ready to use.
 
 ### coyo
 
+> **Signature**
+> `coyo :: a -> coyo a (a -> b)`
+
+The `coyo` structure allows to lift a non-functor value into the realm of functors. It implements the following methods:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `to-string` | | Show |
+| `map` | | Functor |
+| `lower` | | |
+| `reduce` | | Foldable |
+
 ### io
 
+> **Signature**  
+> `io :: (a -> b) -> io (a -> b)`
+
+`io` encapsulates lazy function composition and application into a structure. It implements the following methods:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `empty` | Yes | Monoid |
+| `identity` | Yes | Category |
+| `to-string` | | Show |
+| `equals` | | Setoid |
+| `concat` | | Semigroup |
+| `map` | | Functor |
+| `contramap` | | Contravariant |
+| `promap` | | Profunctor |
+| `ap` | | Apply |
+| `flat-map` / `chain` | | Monad |
+| `compose` | | Semigroupoid |
+| `run-io` | | |
+
 ### task
+
+> **Signature**  
+> `task :: ((Error -> _), (b -> c) -> _) -> task (Error -> _) (b -> c)`
+
+To model lazy asynchronous actions the `task` structure is the way to go. Methods implemented by it are:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `empty` | Yes | Monoid |
+| `zero` | Yes | Plus |
+| `resolve` | Yes | |
+| `reject` | Yes | |
+| `to-string` | | Show |
+| `concat` | | Semigroup |
+| `map` | | Functor |
+| `bimap` | | Bifunctor |
+| `ap` | | Apply |
+| `flat-map` / `chain` | | Monad |
+| `alt` | | Alternative |
+| `run-task` | | |
 
 ### maybe
 
