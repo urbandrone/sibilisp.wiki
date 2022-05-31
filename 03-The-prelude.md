@@ -724,12 +724,20 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 | `lower` | | |
 | `reduce` | | Foldable |
 
+```lisp
+(|> (coyo.of "abcdef")
+    (.map (#-> (.split "")))
+    (.map (#-> (.reverse)))
+    (.map (#-> (.join "")))
+    (.reduce (#(a v) (+ a v)) ""))
+```
+
 ### io
 
 > **Signature**  
 > `io :: (a -> b) -> io (a -> b)`
 
-`io` encapsulates lazy function composition and application into a structure. It implements the following methods:
+`io` encapsulates lazy function composition and application into a structure, useful for operations that have side-effects. It implements the following methods:
 
 | Method | Static? | Interface |
 | ------ | ------- | --------- |
@@ -747,6 +755,13 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 | `flat-map` / `chain` | | Monad |
 | `compose` | | Semigroupoid |
 | `run-io` | | |
+
+```lisp
+(|> (io (#-> (.query-selector "#my-div")))
+    (.map (#-> (.get-attribute "title")))
+    (.map (#-> (.to-upper-case)))
+    (.run-io document))
+```
 
 ### task
 
@@ -771,6 +786,20 @@ To model lazy asynchronous actions the `task` structure is the way to go. Method
 | `flat-map` / `chain` | | Monad |
 | `alt` | | Alternative |
 | `run-task` | | |
+
+```lisp
+(|> (task.of "https://api.my-site.com/users/")
+    (.flat-map (#(url)
+                (task (#(rej res)
+                        (|> (fetch url)
+                            (.then (#-> (.json) (res)))
+                            (.catch rej))))))
+    (.map (#-> (.find (#-> (getf 'id) (eql? "u12345")))))
+    (.run-task (#(err)
+                (.warn console err))
+               (#(user)
+                (.log console user))))
+```
 
 ### maybe
 
