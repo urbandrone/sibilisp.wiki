@@ -483,11 +483,11 @@ Takes two collections and packs them together into a list of lists of key-value 
 > `find :: List L, Maybe M => (L a, (a -> Boolean)) -> M a`  
 > `find :: Mset L, Maybe M => (L a, (a -> Boolean)) -> M a`
 
-Takes a collection and a predicate function and returns a `maybe.just` with the first item that satisfies the predicate or a `maye.nothing` if no item is found.
+Takes a collection and a predicate function and returns a `maybe.some` with the first item that satisfies the predicate or a `maye.nothing` if no item is found.
 ```lisp
 (let ((a (list 1 2 3))
       (f (#-> (< 2))))
-  (find a f))                       ; => (maybe.just 1)
+  (find a f))                       ; => (maybe.some 1)
 ```
 
 ### filter / select
@@ -873,7 +873,7 @@ Lifts a pointed monad into a `maybe-transformer` monad (`maybe-t`). The transfor
 > `E -> either.left E |`  
 > `a -> either.right a`
 
-Being a structure that is meant to make error handling better, `either` is useful whenever an operation might result in an exception and you want to convey that information instead of throwing the error. Implements these interfaces:
+Being a structure that is meant to make error handling more managable, `either` is useful whenever an operation might result in an exception and you want to convey that information instead of throwing the error. Implements these interfaces:
 
 | Method | Static? | Interface |
 | ------ | ------- | --------- |
@@ -905,9 +905,82 @@ Being a structure that is meant to make error handling better, `either` is usefu
 
 ### either-transformer
 
+> **Signature**  
+> `either-transformer :: Monad T, Pointed T, Error E =>`  
+> `T -> (nil -> either-t T either.left E) |`  
+> `T -> (E -> either-t T either.left E) |`  
+> `T -> (a -> either-t T either.right a)`
+
+Lifts a pointed monad into a `either-transformer` monad (`either-t`). The transformer implements:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `map` | | Functor |
+| `flat-map` / `chain` | | Monad |
+
 ### proof
 
+**Signature**  
+> `proof :: Error E, List L =>`  
+> `nil -> proof.falsy L E |`  
+> `E -> proof.falsy L E |`  
+> `a -> proof.truthy a`
+
+Mostly similiar to `either`, the `proof` sum type is useful whenever operations might result in an exceptions and you want to accumulate them. Usually, `proof` is used for things like validation. Implements these interfaces:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `empty` | Yes | Monoid |
+| `zero` | Yes | Plus |
+| `to-string` | | Show |
+| `equals` | | Setoid |
+| `concat` | | Semigroup |
+| `map` | | Functor |
+| `bimap` | | Bifunctor |
+| `ap` | | Applicable |
+| `flat-map` / `chain` | | Monad |
+| `alt` | | Alternative |
+
+```lisp
+(defun is-not-empty (value)
+  (cond ((not (eql? " " (.trim value)))
+         (proof.lift value))
+        :else (proof.lift (error "EMPTY_VALUE"))))
+
+(defun is-numeric (value)
+  (cond ((not (.test (regex "\\D") value))
+         (proof.lift value))
+        :else (proof.lift (error "NUMBERS_ONLY"))))
+
+(defun validate (value)
+  (|> (is-not-empty value)
+      (.concat (is-numeric value))
+      (match-sum ((:falsy (errors)
+                    (.log console errors))
+                  (:truthy ()
+                    (.log console "All right!"))))))
+```
+
 ### proof-transformer
+
+> **Signature**  
+> `proof-transformer :: Monad T, Pointed T, Error E =>`  
+> `T -> (nil -> proof-t T proof.left E) |`  
+> `T -> (E -> proof-t T proof.left E) |`  
+> `T -> (a -> proof-t T proof.right a)`
+
+Lifts a pointed monad into a `proof-transformer` monad (`proof-t`). The transformer implements:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `map` | | Functor |
+| `flat-map` / `chain` | | Monad |
 
 
 ## Algebraic type coercion
@@ -915,19 +988,43 @@ Operations that transform an algebraic type into another algebraic type.
 
 ### coyo-as-io
 
+> **Signature**  
+> `coyo-as-io :: coyo a (a -> b) -> io b`
+
 ### coyo-as-maybe
+
+> **Signature**  
+> `coyo-as-maybe :: coyo a (a -> b) -> maybe b`
 
 ### coyo-as-either
 
+> **Signature**  
+> `coyo-as-either :: coyo a (a -> b) -> either error b`
+
 ### coyo-as-proof
+
+> **Signature**  
+> `coyo-as-proof :: coyo a (a -> b) -> proof (list error) b`
 
 ### coyo-as-task
 
+> **Signature**  
+> `coyo-as-task :: coyo a (a -> b) -> task (error -> _) b`
+
 ### maybe-as-either
+
+> **Signature**  
+> `maybe-as-either :: maybe a -> either error a`
 
 ### maybe-as-proof
 
+> **Signature**  
+> `maybe-as-proof :: maybe a -> proof (list error) a`
+
 ### maybe-as-task
+
+> **Signature**  
+> `maybe-as-task :: maybe a -> task (error -> _) a`
 
 ### either-as-maybe
 
