@@ -725,7 +725,7 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 | `reduce` | | Foldable |
 
 ```lisp
-(|> (coyo.of "abcdef")
+(|> (coyo.lift "abcdef")
     (.map (#-> (.split "")))
     (.map (#-> (.reverse)))
     (.map (#-> (.join "")))
@@ -751,13 +751,13 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 | `map` | | Functor |
 | `contramap` | | Contravariant |
 | `promap` | | Profunctor |
-| `ap` | | Apply |
+| `ap` | | Applicable |
 | `flat-map` / `chain` | | Monad |
 | `compose` | | Semigroupoid |
 | `run-io` | | |
 
 ```lisp
-(|> (io (#-> (.query-selector "#my-div")))
+(|> (io.lift (#-> (.query-selector "#my-div")))
     (.map (#-> (.get-attribute "title")))
     (.map (#-> (.to-upper-case)))
     (.run-io document))
@@ -782,13 +782,13 @@ To model lazy asynchronous actions the `task` structure is the way to go. Method
 | `concat` | | Semigroup |
 | `map` | | Functor |
 | `bimap` | | Bifunctor |
-| `ap` | | Apply |
+| `ap` | | Applicable |
 | `flat-map` / `chain` | | Monad |
 | `alt` | | Alternative |
 | `run-task` | | |
 
 ```lisp
-(|> (task.of "https://api.my-site.com/users/")
+(|> (task.lift "https://api.my-site.com/users/")
     (.flat-map (#(url)
                 (task (#(rej res)
                         (|> (fetch url)
@@ -803,9 +803,105 @@ To model lazy asynchronous actions the `task` structure is the way to go. Method
 
 ### maybe
 
+**Signature**  
+> `maybe :: nil -> maybe.nothing | a -> maybe.just a`
+
+The `maybe` sum type encapsulates the idea of null-checks (and - in JavaScript terms - undefined) and allows to avoid using conditionals. Useful whenever an operation might result in a `null/undefined` return value. Implements:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `empty` | Yes | Monoid |
+| `zero` | Yes | Plus |
+| `to-string` | | Show |
+| `equals` | | Setoid |
+| `concat` | | Semigroup |
+| `map` | | Functor |
+| `bimap` | | Bifunctor |
+| `ap` | | Applicable |
+| `flat-map` / `chain` | | Monad |
+| `alt` | | Alternative |
+| `reduce` | | Foldable |
+| `traverse` | | Traversable |
+| `sequence` | | Traversable |
+
+```lisp
+(|> (maybe.lift "just a string")
+    (.map (#-> (.to-upper-case)))
+    (.map (#-> (.replace " " "-")))
+    (.reduce (#(nothing just-value)
+               (or just-value nothing))
+             ""))
+```
+
 ### maybe-transformer
 
+> **Signature**  
+> `maybe-transformer :: Monad T, Pointed T =>`  
+> `T -> (nil -> maybe-t T maybe.nothing) |`  
+> `T -> (a -> maybe-t T maybe.just a)`
+
+Lifts a pointed monad into a `maybe-transformer` monad (`maybe-t`). The transformer implements:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `map` | | Functor |
+| `flat-map` / `chain` | | Monad |
+
+```lisp
+(defconstant dom-t (maybe-transformer io))
+
+(|> (dom-t.lift document)
+    (.map (#-> (.query-selector "#my-selector")))
+    (.map (#-> (getf 'dataset 'foo)))
+    (getf 'stack)
+    (.run-io)
+    (match-sum ((:nothing () 
+                  (.log console "No data"))
+                (:just (foo-data) 
+                  (.log console "Found:" foo-data)))))
+```
+
 ### either
+
+**Signature**  
+> `either :: Error E =>`  
+> `nil -> either.left E |`  
+> `E -> either.left E |`  
+> `a -> either.right a`
+
+Being a structure that is meant to make error handling better, `either` is useful whenever an operation might result in an exception and you want to convey that information instead of throwing the error. Implements these interfaces:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `empty` | Yes | Monoid |
+| `zero` | Yes | Plus |
+| `to-string` | | Show |
+| `equals` | | Setoid |
+| `concat` | | Semigroup |
+| `map` | | Functor |
+| `bimap` | | Bifunctor |
+| `ap` | | Applicable |
+| `flat-map` / `chain` | | Monad |
+| `alt` | | Alternative |
+| `reduce` | | Foldable |
+| `traverse` | | Traversable |
+| `sequence` | | Traversable |
+
+```lisp
+(|> (either.lift might-be-a-string)
+    (.map (#-> (.to-upper-case)))
+    (.map (#-> (.replace " " "-")))
+    (match-sum ((:left (error)
+                  (.log console (getf error 'message)))
+                (:right (value)
+                  (.log console value)))))
+```
 
 ### either-transformer
 
