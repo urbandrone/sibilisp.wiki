@@ -483,11 +483,11 @@ Takes two collections and packs them together into a list of lists of key-value 
 > `find :: List L, Maybe M => (L a, (a -> Boolean)) -> M a`  
 > `find :: Mset L, Maybe M => (L a, (a -> Boolean)) -> M a`
 
-Takes a collection and a predicate function and returns a `maybe.some` with the first item that satisfies the predicate or a `maye.nothing` if no item is found.
+Takes a collection and a predicate function and returns a `maybe.just` with the first item that satisfies the predicate or a `maye.nothing` if no item is found.
 ```lisp
 (let ((a (list 1 2 3))
       (f (#-> (< 2))))
-  (find a f))                       ; => (maybe.some 1)
+  (find a f))                       ; => (maybe.just 1)
 ```
 
 ### filter / select
