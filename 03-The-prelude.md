@@ -830,9 +830,10 @@ The `maybe` sum type encapsulates the idea of null-checks (and - in JavaScript t
 (|> (maybe.lift "just a string")
     (.map (#-> (.to-upper-case)))
     (.map (#-> (.replace " " "-")))
-    (.reduce (#(nothing just-value)
-               (or just-value nothing))
-             ""))
+    (match-sum ((:nothing ()
+                  (.log console "No value"))
+                (:just (value)
+                  (.log console value)))))
 ```
 
 ### maybe-transformer
@@ -894,7 +895,11 @@ Being a structure that is meant to make error handling more managable, `either` 
 | `sequence` | | Traversable |
 
 ```lisp
-(|> (either.lift might-be-a-string)
+(defun ensure-string (value)
+  (cond ((string? value) (either.lift value))
+        :else (either.lift (error "The value " value " is not a string"))))
+
+(|> (ensure-string "user input")
     (.map (#-> (.to-upper-case)))
     (.map (#-> (.replace " " "-")))
     (match-sum ((:left (error)
@@ -960,9 +965,12 @@ Mostly similiar to `either`, the `proof` sum type is useful whenever operations 
   (|> (is-not-empty value)
       (.concat (is-numeric value))
       (match-sum ((:falsy (errors)
-                    (.log console errors))
+                    (each exc errors
+                      (.log console exc))
+                    false)
                   (:truthy ()
-                    (.log console "All right!"))))))
+                    (.log console "All right!")
+                    true)))))
 ```
 
 ### proof-transformer
@@ -1028,17 +1036,38 @@ Operations that transform an algebraic type into another algebraic type.
 
 ### either-as-maybe
 
+> **Signature**  
+> `either-as-maybe :: either error a -> maybe a`
+
 ### either-as-proof
+
+> **Signature**  
+> `either-as-proof :: either error a -> proof (list error) a`
 
 ### either-as-task
 
+> **Signature**  
+> `either-as-task :: either error a -> task (error -> _) a`
+
 ### proof-as-maybe
+
+> **Signature**  
+> `proof-as-maybe :: proof (list error) a -> maybe a`
 
 ### proof-as-either
 
+> **Signature**  
+> `proof-as-either :: proof (list error) a -> either error a`
+
 ### proof-as-task
 
+> **Signature**  
+> `proof-as-task :: proof (list error) a -> task (error -> _) a`
+
 ### io-as-task
+
+> **Signature**  
+> `io-as-task :: io a -> task (error -> _) a`
 
 ------
 ![GitHub license](https://img.shields.io/npm/l/sibilisp?color=527A8F) ![NPM version](https://img.shields.io/npm/v/sibilisp?color=4f6376)
