@@ -99,8 +99,8 @@ Takes a multary function and a list of unary functions and returns a unary funct
   (+ "Hello " first-name " " last-name))
 
 (call 
-  (converge greet (list (#> (getf 'first)) 
-                        (#> (getf 'last))))
+  (converge greet (list (#-> (getf 'first)) 
+                        (#-> (getf 'last))))
   (hash :first "John"
         :last "Doe"))           ; => "Hello, John Doe"
 ```
