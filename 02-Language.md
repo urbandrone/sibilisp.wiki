@@ -158,7 +158,7 @@ about all conditional macros available in Sibilisp.
   "a does not equal b")
 ```
 
-#### typecase
+#### typecase (unstable)
 ```lisp
 (typecase a ((:String "value is a string")
              (:Number "value is a number")
@@ -250,7 +250,7 @@ get values from lists (by index), hashes (by key) and most globals (usually by k
 Other macros that generally fall into one of these two categories are:
 
 #### with-fields
-```list
+```lisp
 (defconstant **USER (hash :id 1 :firstname "John" :lastname "Doe"))
 (with-fields **USER (firstname lastname)
   (.log console (+ "Hello " firstname " " lastname)))
