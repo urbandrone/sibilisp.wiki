@@ -70,15 +70,14 @@ $ sibilisp --src src/ --dest build/uncompressed/ --filetype mjs
 > The equivalent short form would be:  
 > `$ sibilisp -s src/ -d build/uncompressed/ -f mjs`
 
-------
 
 Now take a look into the `build/uncompressed/` directory that has been created. It should contain a JavaScript file with the name `hello.js` that contains your code.
 
 As you can see, Sibilisp doesn't impose any runtime or other dependencies on your resulting code, in the end it's all pure JavaScript. You can now either ship the resulting JavaScript as ES2015+ modules or use a JavaScript bundler like [Rollup](https://rollupjs.org) or [Webpack](https://webpack.js.org/) for further processing and bundling.
 
 
+------
 
-```
 
 ##### Notes:
 *Editor* (*)  
