@@ -133,29 +133,38 @@ Sibilisp also provides macros for all static methods of the `Math` object and, o
 Conditional macros are used for control flow in a program. The following list gives a brief overview
 about all conditional macros available in Sibilisp.
 
-#### Ternary operator
+#### ternary operator
 ```lisp
 (ternary (eql? a b) "Yep" "Nope")        ; ((a === b) ? "Yep" : "Nope")
 ```
 
-#### Cond
+#### cond
 ```lisp
 (cond ((eql? a b) "a equals b")
       ((eql? a c) "a equals c")
       :else "a does not equal b or c")
 ```
 
-#### When
+#### when
 ```lisp
 (when (eql? a b)
   "a equals b")
 ```
 
-#### If
+#### if
 ```lisp
 (if (eql? a b)
   "a equals b"
   "a does not equal b")
+```
+
+#### typecase
+```lisp
+(typecase a ((:String "value is a string")
+             (:Number "value is a number")
+             (:Function "value is a function")
+             (:Object "value is an object")
+             (:else "got something else...")))
 ```
 
 
@@ -165,14 +174,14 @@ The idiomatic way to create local variables in Sibilisp is via the `(let .. )` a
 They differ in how variables are bound: Variables defined with `(let .. )` cannot reference other variables
 of the same let statement, while variables inside a `(let* .. )` can.
 
-#### Let
+#### let
 ```lisp
 (let ((a 5) 
       (b 10))
   (+ a b))
 ```
 
-#### Let*
+#### let*
 ```lisp
 (let* ((a 5) 
        (b (* a 2)))
@@ -236,6 +245,15 @@ get values from lists (by index), hashes (by key) and most globals (usually by k
 (setf window 'my-namespace (hash))                ; window.myNamespace = {};
 (setf some-list 0 2)                              ; someList[0] = 2
 (setf (hash :a (hash :b (hash :c 1))) 'a 'b 'c 2) ; sets c in { a: { b: { c: 1 } } } to 2
+```
+
+Other macros that generally fall into one of these two categories are:
+
+#### with-fields
+```list
+(defconstant **USER (hash :id 1 :firstname "John" :lastname "Doe"))
+(with-fields **USER (firstname lastname)
+  (.log console (+ "Hello " firstname " " lastname)))
 ```
 
 ## Loops
