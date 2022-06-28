@@ -158,13 +158,13 @@ about all conditional macros available in Sibilisp.
   "a does not equal b")
 ```
 
-#### typecase (unstable)
+#### typecase
 ```lisp
-(typecase a ((:String "value is a string")
-             (:Number "value is a number")
-             (:Function "value is a function")
-             (:Object "value is an object")
-             (:else "got something else...")))
+(typecase a (:string "value is a string")
+            (:number "value is a number")
+            (:function "value is a function")
+            (:hash "value is an object")
+            (:else "got something else..."))
 ```
 
 
