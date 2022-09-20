@@ -188,32 +188,17 @@ of the same let statement, while variables inside a `(let* .. )` can.
   (+ a b))
 ```
 
-Besides these, Sibilisp has a `(defconstant .. )` macro to define constants:
+Besides these, Sibilisp has a `(defconstant .. )` macro to define constants as well as `(defvar .. )` for global, mutable bindinings:
 
 ```lisp
-(defconstant *base-url* "https://api.acme.com/news")
+(defconstant **URL "https://api.acme.com/news")
+(defvar *a* 5)
 ```
-
-There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `(var ..)` macro.
-
-| JavaScript           | Sibilisp           |
-|----------------------|--------------------|
-| `let a = 5`          | `(defvar a 5)`     |
-| `var a = 5`          | `(var a 5)`        |
-
-> **Why should I prefer `let`/`let*` over the others?**  
-> Sibilant's `var`, as well as Sibilisp's `defvar` and `defconstant` transpile into _statements_ rather than _expressions_. But because of the design of `let` and `let*` as _expressions_, they can be used in places where other macros fall short or are just plain inelegant. One example would be:
-```lisp
-(defvar url-info (let ((domain (getf location 'hostname))
-                       (tstamp (date-now)))
-                   (+ "You visited " domain " at Unix time: " tstamp))) 
-``` 
-> A more stylistically argument would be, that `let` and it's variant force you to declare all your variables in a single place instead of spreaded throughout longer functions for example.
 
 > **TIP**
 >
-> The `(defconstant ..)`, `(defvar .. )` and `(var .. )` macros can be used to define
-> multiple variable/let/constant values at once. For example:
+> The `(defconstant ..)` and `(defvar .. )` macros can be used to define
+> multiple values at once. For example:
 > ```lisp
 > (defconstant *MIN_VALUE* 0
 >              *MAX_VALUE* 10)
@@ -221,11 +206,23 @@ There's also `(defvar .. )` for defining `let` variables as well as Sibilant's `
 
 #### Re-assignment
 
-Variable values defined via `(defvar .. )` or `(var .. )` can be re-assigned with the `(assign .. )` macro.
+Variable values defined via `(defvar .. )` can be re-assigned with the `(assign .. )` macro.
 
 ```lisp
-(defvar a 10) ; let a = 10;
-(assign a 20) ; a = 20;
+(defvar *a* 10) ; let a = 10;
+(assign *a* 20) ; a = 20;
+```
+
+#### Incrementing/Decrementing
+
+To increment a value, the `(incf)` macro can be used. It accepts an optional amount as second argument and falls back to `1` if none is supplied. Decrementation is possible via the `(decf)` macro.
+
+```lisp
+(incf *a*) ; a += 1
+(incf *a* 4) ; a += 4
+
+(decf *a*) ; a -= 1
+(decf *a* 4) ; a -= 4
 ```
 
 ## Getters and setters
@@ -254,6 +251,11 @@ Other macros that generally fall into one of these two categories are:
 (defconstant **USER (hash :id 1 :firstname "John" :lastname "Doe"))
 (with-fields **USER (firstname lastname)
   (.log console (+ "Hello " firstname " " lastname)))
+```
+
+#### butlast
+```lisp
+(butlast (list 1 2 3 4)) ; => (list 1 2 3)
 ```
 
 ## Loops
@@ -511,6 +513,12 @@ let name = jdoe.name,
 (hash-pairs *a*) ; => (list (list a 0))
 ```
 
+#### Get a key list from a hash
+```lisp
+(defconstant *a* (hash :a 0))
+
+(hash-keys *a*) ; => (list "a")
+
 #### Get a value list from a hash
 ```lisp
 (defconstant *a* (hash :a 0))
@@ -558,6 +566,12 @@ The `(dict .. )` structure corresponds to the JavaScript `Map` structure.
 (defconstant *a* (dict 'a 0))
 
 (dict-pairs *a*) ; => (list (list 'a 0))
+
+#### Get a key list from a dict
+```lisp
+(defconstant *a* (dict 'a 0))
+
+(dict-keys *a*) ; => (list "a")
 ```
 
 #### Get a value list from a dict
