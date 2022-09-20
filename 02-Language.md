@@ -518,6 +518,7 @@ let name = jdoe.name,
 (defconstant *a* (hash :a 0))
 
 (hash-keys *a*) ; => (list "a")
+```
 
 #### Get a value list from a hash
 ```lisp
