@@ -567,6 +567,7 @@ The `(dict .. )` structure corresponds to the JavaScript `Map` structure.
 (defconstant *a* (dict 'a 0))
 
 (dict-pairs *a*) ; => (list (list 'a 0))
+```
 
 #### Get a key list from a dict
 ```lisp
