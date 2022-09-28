@@ -204,9 +204,26 @@ Besides these, Sibilisp has a `(defconstant .. )` macro to define constants as w
 >              *MAX_VALUE* 10)
 > ```
 
-#### Re-assignment
+#### Assignment
 
-Variable values defined via `(defvar .. )` can be re-assigned with the `(assign .. )` macro.
+Much like Common Lisp, Sibilisp supports generalized variable or property/index assignment via the `(setf .. )` macro. 
+
+```lisp
+(defvar *a* 10) ; let a = 10;
+(setf *a* 20)   ; a = 20;
+
+(defvar *b* (hash :foo (hash :bar 10))) ; let b = { foo: { bar 10 } }
+(setf *b* 'foo 'bar 20)                  ; b.foo.bar = 20
+
+(defvar *c* (hash :foo (list (hash :bar 10)))) ; let c = { foo: [{ bar: 10 }] }
+(setf *c* 'foo 0 'bar 20)                      ; c.foo[0].bar = 20
+
+(defvar *d* (list (hash :foo (hash :bar 10)))) ; let d = [{ foo: { bar: 10 } }]
+(let ((var-key 'foo) (var-index 0))
+  (setf *d* var-index var-key 'bar 20))        ; d[0].foo.bar = 20
+
+
+Or you can use Sibilant's `(assign .. )` macro.
 
 ```lisp
 (defvar *a* 10) ; let a = 10;
@@ -227,8 +244,7 @@ To increment a value, the `(incf)` macro can be used. It accepts an optional amo
 
 ## Getters and setters
 
-The two generalized getter and setter macros for data structures are `(getf .. )` and `(setf .. )`. Both can be used to
-get values from lists (by index), hashes (by key) and most globals (usually by key).
+The generalized getter macro for data structures is `(getf .. )` which can access either by key or index. To set a property/index in a structure, use `(setf)`.
 
 #### getf
 ```lisp
@@ -236,12 +252,6 @@ get values from lists (by index), hashes (by key) and most globals (usually by k
 (getf jquery-collection 0)       ; jqueryCollection[0]
 (getf (list 1 2 3) 2)            ; [1, 2, 3][2]
 (getf (list 1 2 (list 3 4)) 2 1) ; [1 2 [3 4]][2][1]
-```
-#### setf
-```lisp
-(setf window 'my-namespace (hash))                ; window.myNamespace = {};
-(setf some-list 0 2)                              ; someList[0] = 2
-(setf (hash :a (hash :b (hash :c 1))) 'a 'b 'c 2) ; sets c in { a: { b: { c: 1 } } } to 2
 ```
 
 Other macros that generally fall into one of these two categories are:
@@ -251,11 +261,6 @@ Other macros that generally fall into one of these two categories are:
 (defconstant **USER (hash :id 1 :firstname "John" :lastname "Doe"))
 (with-fields **USER (firstname lastname)
   (.log console (+ "Hello " firstname " " lastname)))
-```
-
-#### butlast
-```lisp
-(butlast (list 1 2 3 4)) ; => (list 1 2 3)
 ```
 
 ## Loops
@@ -355,16 +360,6 @@ Functions are one of the main building blocks of every Sibilisp program. Named f
   (+ n 5))
 ```
 
-The resulting JavaScript looks (roughly) like this:
-
-```javascript
-const addFive = function (n) {
-  return (n + 5);
-};
-```
-
-
-
 #### Function arguments
 
 Sibilisp's functions do support positional and rest parameters, the same way JavaScript does.
@@ -377,7 +372,7 @@ Sibilisp's functions do support positional and rest parameters, the same way Jav
        ...ns)))
 ```
 
-For positional arguments, a default value can be set through the `(default .. )` macro. Since Version 0.8.0 Sibilisp supports default arguments without `(default .. )`. The aforementioned `(div-zero-safe .. )` function can be rewritten with it like this:
+For positional arguments, before Sibilisp reached version 0.8.0, a default value would be set through the `(default .. )` macro. Since version 0.8.0, Sibilisp also supports default arguments without using `(default .. )`, and instead wrapping the argument and the default value in additional parantheses. The aforementioned `(div-zero-safe .. )` function can then be rewritten like this:
 
 ```lisp
 ;; Default arguments before 0.8.0
@@ -393,18 +388,18 @@ For positional arguments, a default value can be set through the `(default .. )`
 ```
 
 Argument destructuring is supported, too. For example, to destructure a `(hash .. )`
-object, it is possible to do this:
+object, write curly parans around the property names you want to use. However, it isn't possible to use argument destructuring _and_ a default value together.
+
+Examples of `(hash)` and `(list)` destructuring are shown below:
 
 ```lisp
+;;; destructure a (hash)
 (defun sum-a-b ({ a b })
   (+ a b))
-
-(sum-a-b (hash :a 5 :b 10)) ; => 15
 ```
 
-To destructure a `(list .. )`, use square brackets instead of curly ones:
-
 ```lisp
+;;; destructure a (list)
 (defun sum-first-two ([ a b ])
   (+ a b))
 
@@ -413,20 +408,18 @@ To destructure a `(list .. )`, use square brackets instead of curly ones:
 
 #### Lambdas
 
-Lambdas are anonymous functions, which are often useful in JavaScript (for
-example `array.map(function (item) { .. })`). Sibilisp allows to create lambda functions in two ways: Using the `(lambda ..)` macro or it's alias `(# ..)`. 
+Lambdas are anonymous functions that you can create in two ways:  
+Using the `(lambda ..)` macro or it's alias `(# ..)`. 
 
 > Lambdas have the same capabilities in regards to arguments and destructuring 
-> that functions defined with `(defun .. )` have with the exception of default arguments without using the `(default .. )` macro.
+> that functions defined with `(defun .. )` have, but you need to define default argument values with the `(default .. )` macro.
 
-For example:
 ```lisp
 (defun zip-with (fn a-list b-list)
   (.map a-list (lambda (item index)
                  (fn item (getf b-list index))))
 ```
 
-Works equally:
 ```lisp
 (defun zip-with (fn a-list b-list)
   (.map a-list (#(item index)
