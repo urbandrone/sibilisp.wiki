@@ -204,9 +204,9 @@ Besides these, Sibilisp has a `(defconstant .. )` macro to define constants as w
 >              *MAX_VALUE* 10)
 > ```
 
-#### Assignment
+### Assignment
 
-Much like Common Lisp, Sibilisp supports generalized variable or property/index assignment via the `(setf .. )` macro. 
+Much like Common Lisp, Sibilisp supports generalized variable or property/index assignment via the `(setf .. )` macro. For variable assignment, `(setf .. )` only supports assigning one variable per call. If you want to assign multiple variables at once, use Sibilant's `(assing .. )` macro. 
 
 ```lisp
 (defvar *a* 10) ; let a = 10;
@@ -221,16 +221,15 @@ Much like Common Lisp, Sibilisp supports generalized variable or property/index 
 (defvar *d* (list (hash :foo (hash :bar 10)))) ; let d = [{ foo: { bar: 10 } }]
 (let ((var-key 'foo) (var-index 0))
   (setf *d* var-index var-key 'bar 20))        ; d[0].foo.bar = 20
+```
 
-
-Or you can use Sibilant's `(assign .. )` macro.
-
+##### assign
 ```lisp
 (defvar *a* 10) ; let a = 10;
 (assign *a* 20) ; a = 20;
 ```
 
-#### Incrementing/Decrementing
+### Incrementing/Decrementing
 
 To increment a value, the `(incf)` macro can be used. It accepts an optional amount as second argument and falls back to `1` if none is supplied. Decrementation is possible via the `(decf)` macro.
 
@@ -242,7 +241,7 @@ To increment a value, the `(incf)` macro can be used. It accepts an optional amo
 (decf *a* 4) ; a -= 4
 ```
 
-## Getters and setters
+### Getters
 
 The generalized getter macro for data structures is `(getf .. )` which can access either by key or index. To set a property/index in a structure, use `(setf)`.
 
@@ -254,7 +253,7 @@ The generalized getter macro for data structures is `(getf .. )` which can acces
 (getf (list 1 2 (list 3 4)) 2 1) ; [1 2 [3 4]][2][1]
 ```
 
-Other macros that generally fall into one of these two categories are:
+Using `(with-fields .. )` also allows to get the fields of structures. Which one you use depends on preference:
 
 #### with-fields
 ```lisp
@@ -262,6 +261,41 @@ Other macros that generally fall into one of these two categories are:
 (with-fields **USER (firstname lastname)
   (.log console (+ "Hello " firstname " " lastname)))
 ```
+
+### List accessors
+
+For list access, Sibilisp also ships specialized macros that complement those coming with Sibilant.
+
+#### first
+```lisp
+(first (list 1 2 3 4)) ; => 1
+```
+
+#### second
+```lisp
+(second (list 1 2 3 4)) ; => 2
+```
+
+#### third
+```lisp
+(third (list 1 2 3 4)) ; => 3
+```
+
+#### last
+```lisp
+(last (list 1 2 3 4)) ; => 4
+```
+
+#### butlast
+```lisp
+(butlast (list 1 2 3 4)) ; => (list 1 2 3)
+```
+
+#### rest
+```lisp
+(rest (list 1 2 3 4)) ; => (list 2 3 4)
+```
+
 
 ## Loops
 
