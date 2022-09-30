@@ -218,9 +218,9 @@ Takes a value of any type that belongs to the `Functor` types (_function, list, 
 ### ap
 
 > **Signature**  
-> `ap :: Functor F, Applicable A => (F a, A (a -> b)) -> F b`
+> `ap :: Functor F, Applicative A => (F a, A (a -> b)) -> F b`
 
-Takes two values of any type that belong to the `Functor` types (_function, list, mset, hash, dict, future, unknown_) and the `Applicable` types (_function, list, mset, hash, dict, future, unknown_) and applies the functions in the applicable to the values in the functor. If unknown types are given and the first and the first type implements a `ap` method, it is used for application. If the first type is not a functor, an error is thrown.
+Takes two values of any type that belong to the `Functor` types (_function, list, mset, hash, dict, future, unknown_) and the `Applicative` types (_function, list, mset, hash, dict, future, unknown_) and applies the functions in the applicative to the values in the functor. If unknown types are given and the first and the first type implements a `ap` method, it is used for application. If the first type is not a functor, an error is thrown.
 ```lisp
 (defun add (n) (#-> (+ n)))
 (defun mul (n) (#-> (* n)))
@@ -732,6 +732,27 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
     (.reduce (#(a v) (+ a v)) ""))
 ```
 
+### free
+
+> **Signature**
+> `free :: a -> free a (a -> b)`
+
+`free` is a very useful monad that allows to build interpretable EDSL's from custom primitives into a program.
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `to-string` | | Show |
+| `map` | | Functor |
+| `ap` | | Applicative |
+| `flat-map` / `chain` | | Monad |
+| `fold-map` / `interpret` | | Foldable |
+
+```lisp
+;;; TBD
+```
+
 ### io
 
 > **Signature**  
@@ -751,7 +772,7 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 | `map` | | Functor |
 | `contramap` | | Contravariant |
 | `promap` | | Profunctor |
-| `ap` | | Applicable |
+| `ap` | | Applicative |
 | `flat-map` / `chain` | | Monad |
 | `compose` | | Semigroupoid |
 | `run-io` | | |
@@ -782,7 +803,7 @@ To model lazy asynchronous actions the `task` structure is the way to go. Method
 | `concat` | | Semigroup |
 | `map` | | Functor |
 | `bimap` | | Bifunctor |
-| `ap` | | Applicable |
+| `ap` | | Applicative |
 | `flat-map` / `chain` | | Monad |
 | `alt` | | Alternative |
 | `run-task` | | |
@@ -819,7 +840,7 @@ The `maybe` sum type encapsulates the idea of null-checks (and - in JavaScript t
 | `concat` | | Semigroup |
 | `map` | | Functor |
 | `bimap` | | Bifunctor |
-| `ap` | | Applicable |
+| `ap` | | Applicative |
 | `flat-map` / `chain` | | Monad |
 | `alt` | | Alternative |
 | `reduce` | | Foldable |
@@ -887,7 +908,7 @@ Being a structure that is meant to make error handling more managable, `either` 
 | `concat` | | Semigroup |
 | `map` | | Functor |
 | `bimap` | | Bifunctor |
-| `ap` | | Applicable |
+| `ap` | | Applicative |
 | `flat-map` / `chain` | | Monad |
 | `alt` | | Alternative |
 | `reduce` | | Foldable |
@@ -946,7 +967,7 @@ Mostly similiar to `either`, the `proof` sum type is useful whenever operations 
 | `concat` | | Semigroup |
 | `map` | | Functor |
 | `bimap` | | Bifunctor |
-| `ap` | | Applicable |
+| `ap` | | Applicative |
 | `flat-map` / `chain` | | Monad |
 | `alt` | | Alternative |
 
@@ -977,9 +998,9 @@ Mostly similiar to `either`, the `proof` sum type is useful whenever operations 
 
 > **Signature**  
 > `proof-transformer :: Monad T, Pointed T, Error E =>`  
-> `T -> (nil -> proof-t T proof.left E) |`  
-> `T -> (E -> proof-t T proof.left E) |`  
-> `T -> (a -> proof-t T proof.right a)`
+> `T -> (nil -> proof-t T proof.falsy (list E)) |`  
+> `T -> (E -> proof-t T proof.falsy (list E)) |`  
+> `T -> (a -> proof-t T proof.truthy a)`
 
 Lifts a pointed monad into a `proof-transformer` monad (`proof-t`). The transformer implements:
 
