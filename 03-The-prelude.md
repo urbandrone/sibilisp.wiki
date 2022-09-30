@@ -735,7 +735,7 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 ### free
 
 > **Signature**
-> `free :: a -> free a (a -> b)`
+> `free :: `
 
 `free` is a very useful monad that allows to build interpretable EDSL's from custom primitives into a program.
 
@@ -743,7 +743,6 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 | ------ | ------- | --------- |
 | `of` | Yes | Pointed |
 | `lift` | Yes | |
-| `to-string` | | Show |
 | `map` | | Functor |
 | `ap` | | Applicative |
 | `flat-map` / `chain` | | Monad |
