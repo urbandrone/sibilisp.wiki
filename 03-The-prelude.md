@@ -749,7 +749,59 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 | `fold-map` / `interpret` | | Foldable |
 
 ```lisp
-;;; TBD
+;;; --- Primitive operations
+(defsum http ((:GET url headers)
+              (:POST url data headers)))
+
+(defun get (url)
+  (free.lift 
+    (http.GET url (hash :"Accept" "application/json"))))
+
+(defun post (url data)
+  (free.lift 
+    (http.POST url data (hash :"Content-Type" "application/json"
+                              :"Accept" "application/json"))))
+
+;;; --- Interpreter function (=> natural transformation)
+(defun interpret-task (x)
+  (match-sum x ((:GET (url headers)
+                  (task (#(rej res)
+                          (|>
+                            (fetch url (hash :method "GET"
+                                            :&headers))
+                            (.then map-http-status-to-state)
+                            (.then res)
+                            (.catch rej)))))
+                (:POST (url data headers)
+                  (task (#(rej res)
+                          (|>
+                            (fetch url (hash :method "POST"
+                                            :&headers
+                                            :body (json-to-string data)))
+                            (.then map-http-status-to-state)
+                            (.then res)
+                            (.catch rej))))))))
+
+(defun map-http-status-to-state (response)
+  (with-fields respone (ok json status status-text)
+    (if ok
+        (json)
+        (future-reject (error status ":" status-text))))
+
+
+;;; --- Program
+(defun prog (user-id)
+  (|>
+    (get (+ "https://platform.tld/user/" user-id "/settings"))
+    (.flat-map (#(settings)
+                (post (+ "https://platform.tld/user/" user-id "/settings/save")
+                      (hash-merge settings
+                                  (hash :key "value")))))
+    (.interpret interpret-task task)))
+
+(|> (prog "jdoe")
+    (.run-task (#-> (console.warn))
+               (#> (console.log "Done!"))))
 ```
 
 ### io
