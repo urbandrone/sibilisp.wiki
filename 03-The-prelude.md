@@ -1,5 +1,3 @@
-# The prelude
-
 Sibilisp ships with a Fantasy-Land inspired functional programming toolkit, called the prelude. You can use functions and structures defined in the prelude by importing them directly from `sibilisp/prelude` via Sibilisp's `(use)`.
 
 ```lisp
@@ -997,6 +995,54 @@ Lifts a pointed monad into a `either-transformer` monad (`either-t`). The transf
 | `map` | | Functor |
 | `flat-map` / `chain` | | Monad |
 
+### seq
+
+**Signature**  
+> `seq :: a -> seq List a`
+
+A thin layer around native lists, `seq` provides various methods that make lists traversable, applicatives, etc. The implemented interfaces:
+
+| Method | Static? | Interface |
+| ------ | ------- | --------- |
+| `of` | Yes | Pointed |
+| `lift` | Yes | |
+| `empty` | Yes | Monoid |
+| `zero` | Yes | Plus |
+| `to-string` | | Show |
+| `length` | | |
+| `equals` | | Setoid |
+| `concat` | | Semigroup |
+| `map` | | Functor |
+| `ap` | | Applicative |
+| `flat-map` / `chain` | | Monad |
+| `alt` | | Alternative |
+| `reduce` | | Foldable |
+| `fold-map` | | Foldable |
+| `fold` | | Foldable |
+| `traverse` | | Traversable |
+| `sequence` | | Traversable |
+| `filter` | | Filterable |
+| `find` | | |
+| `cons` | | |
+| `snoc` | | |
+| `take` | | |
+| `take-while` | | |
+| `drop` | | |
+| `drop-while` | | |
+| `reverse` | | |
+
+```lisp
+(|> (seq.lift (list 1 2 3 4 5))
+    (.map (#-> (+ 1))
+    (.filter (#-> (even?)))
+    (.map (#(a) 
+            (#(b) 
+              (+ a ":" b))))
+    (.ap (seq.of "A" "B" "C"))
+    (.fold-map (#(x)
+                (+ x ", ")))))              ; => A:2, B:4, C:6,
+```
+
 ### proof
 
 **Signature**  
@@ -1005,7 +1051,7 @@ Lifts a pointed monad into a `either-transformer` monad (`either-t`). The transf
 > `E -> proof.falsy L E |`  
 > `a -> proof.truthy a`
 
-Mostly similiar to `either`, the `proof` sum type is useful whenever operations might result in an exceptions and you want to accumulate them. Usually, `proof` is used for things like validation. Implements these interfaces:
+Mostly similiar to `either`, the `proof` sum type is useful whenever operations might result in  exceptions and you want to accumulate them. Usually, `proof` is used for things like validation. Implements these interfaces:
 
 | Method | Static? | Interface |
 | ------ | ------- | --------- |
