@@ -1,3 +1,5 @@
+# The prelude
+
 Sibilisp ships with a Fantasy-Land inspired functional programming toolkit, called the prelude. You can use functions and structures defined in the prelude by importing them directly from `sibilisp/prelude` via Sibilisp's `(use)`.
 
 ```lisp
@@ -713,14 +715,16 @@ Common algebraic types, ready to use.
 
 The `coyo` structure allows to lift a non-functor value into the realm of functors. It implements the following methods:
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `to-string` | | Show |
-| `map` | | Functor |
-| `lower` | | |
-| `reduce` | | Foldable |
+_`c` = coyo instance_
+
+| Method | Static? | Interface | Example |
+| ------ | ------- | --------- | ------- |
+| `of` | Yes | Pointed | `(coyo.of 1)` |
+| `lift` | Yes | | `(coyo.lift 1)` |
+| `to-string` | | Show | `(.to-string c)` |
+| `map` | | Functor | `(.map c (#-> ... ))` |
+| `lower` | | | `(.lower c)` |
+| `reduce` | | Foldable | `(.reduce c (#(x v) ... ) x)` |
 
 ```lisp
 (|> (coyo.lift "abcdef")
@@ -733,18 +737,20 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 ### free
 
 > **Signature**
-> `free :: `
+> `free :: a -> free.result a | free.compute a (free a)`
 
 `free` is a very useful monad that allows to build interpretable EDSL's from custom primitives into a program.
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `map` | | Functor |
-| `ap` | | Applicative |
-| `flat-map` / `chain` | | Monad |
-| `fold-map` / `interpret` | | Foldable |
+_`f, ff` = free instances_
+
+| Method | Static? | Interface | Examples |
+| ------ | ------- | --------- | -------- |
+| `of` | Yes | Pointed | `(free.of 1)`
+| `lift` | Yes | | `(free.lift T)`
+| `map` | | Functor | `(.map f (#-> ... ))`
+| `ap` | | Applicative | `(.ap f ff)`
+| `flat-map` / `chain` | | Monad | `(.flat-map f (#-> ... ))`
+| `fold-map` / `interpret` | | Foldable | `(.fold-map f (#-> ... ) T)`
 
 ```lisp
 ;;; --- Primitive operations
@@ -809,22 +815,24 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 
 `io` encapsulates lazy function composition and application into a structure, useful for operations that have side-effects. It implements the following methods:
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `empty` | Yes | Monoid |
-| `identity` | Yes | Category |
-| `to-string` | | Show |
-| `equals` | | Setoid |
-| `concat` | | Semigroup |
-| `map` | | Functor |
-| `contramap` | | Contravariant |
-| `promap` | | Profunctor |
-| `ap` | | Applicative |
-| `flat-map` / `chain` | | Monad |
-| `compose` | | Semigroupoid |
-| `run-io` | | |
+_`i, ii` = io instances_
+
+| Method | Static? | Interface | Examples |
+| ------ | ------- | --------- | -------- |
+| `of` | Yes | Pointed | `(io.of 1)`
+| `lift` | Yes | | `(io.lift 1)`
+| `empty` | Yes | Monoid | `(io.empty)`
+| `identity` | Yes | Category | `(io.identity)`
+| `to-string` | | Show | `(.to-string i)`
+| `equals` | | Setoid | `(.equals i ii)`
+| `concat` | | Semigroup | `(.concat i ii)`
+| `map` | | Functor | `(.map i (#-> ... ))`
+| `contramap` | | Contravariant | `(.contramap i (#-> ... ))`
+| `promap` | | Profunctor | `(.promap i (#-> ... ) (#-> ... ))`
+| `ap` | | Applicative | `(.ap i ii)`
+| `flat-map` / `chain` | | Monad | `(.flat-map i (#-> ... ))`
+| `compose` | | Semigroupoid | `(.compose i ii)`
+| `run-io` | | | `(.run-io i)`
 
 ```lisp
 (|> (io.lift (#-> (.query-selector "#my-div")))
@@ -840,22 +848,24 @@ The `coyo` structure allows to lift a non-functor value into the realm of functo
 
 To model lazy asynchronous actions the `task` structure is the way to go. Methods implemented by it are:
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `empty` | Yes | Monoid |
-| `zero` | Yes | Plus |
-| `resolve` | Yes | |
-| `reject` | Yes | |
-| `to-string` | | Show |
-| `concat` | | Semigroup |
-| `map` | | Functor |
-| `bimap` | | Bifunctor |
-| `ap` | | Applicative |
-| `flat-map` / `chain` | | Monad |
-| `alt` | | Alternative |
-| `run-task` | | |
+_`t, tt` = task instances_
+
+| Method | Static? | Interface | Examples |
+| ------ | ------- | --------- | -------- |
+| `of` | Yes | Pointed | `(task.of 1)` |
+| `lift` | Yes | | `(task.lift 1)` |
+| `empty` | Yes | Monoid | `(task.empty)` |
+| `zero` | Yes | Plus | `(task.zero)` |
+| `resolve` | Yes | | `(task.resolve 1)` |
+| `reject` | Yes | | `(task.reject 1)` |
+| `to-string` | | Show | `(.to-string t)` |
+| `concat` | | Semigroup | `(.concat t tt)` |
+| `map` | | Functor | `(.map t (#-> ...))` |
+| `bimap` | | Bifunctor | `(.bimap t (#-> ...) (#-> ...))` |
+| `ap` | | Applicative | `(.ap t tt)` |
+| `flat-map` / `chain` | | Monad | `(.flat-map t (#-> ...))` |
+| `alt` | | Alternative | `(.alt t tt)` |
+| `run-task` | | | `(.run-task t (#(e) ... ) (#(v) ...))` |
 
 ```lisp
 (|> (task.lift "https://api.my-site.com/users/")
@@ -878,23 +888,25 @@ To model lazy asynchronous actions the `task` structure is the way to go. Method
 
 The `maybe` sum type encapsulates the idea of null-checks (and - in JavaScript terms - undefined) and allows to avoid using conditionals. Useful whenever an operation might result in a `null/undefined` return value. Implements:
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `empty` | Yes | Monoid |
-| `zero` | Yes | Plus |
-| `to-string` | | Show |
-| `equals` | | Setoid |
-| `concat` | | Semigroup |
-| `map` | | Functor |
-| `bimap` | | Bifunctor |
-| `ap` | | Applicative |
-| `flat-map` / `chain` | | Monad |
-| `alt` | | Alternative |
-| `reduce` | | Foldable |
-| `traverse` | | Traversable |
-| `sequence` | | Traversable |
+_`m, mm` = maybe instances_
+
+| Method | Static? | Interface | Examples |
+| ------ | ------- | --------- | -------- |
+| `of` | Yes | Pointed | `(maybe.of 1)` |
+| `lift` | Yes | | `(maybe.lift 1)` |
+| `empty` | Yes | Monoid | `(maybe.empty)` |
+| `zero` | Yes | Plus | `(maybe.zero)` |
+| `to-string` | | Show | `(.to-string m)` |
+| `equals` | | Setoid | `(.equals m mm)` |
+| `concat` | | Semigroup | `(.concat m mm)` |
+| `map` | | Functor | `(.map m (#-> ...))` |
+| `bimap` | | Bifunctor | `(.bimap m (#-> ...) (#-> ...))` |
+| `ap` | | Applicative | `(.ap m mm)` |
+| `flat-map` / `chain` | | Monad | `(.flat-map m (#-> ...))` |
+| `alt` | | Alternative | `(.alt m mm)` |
+| `reduce` | | Foldable | `(.reduce m (#(x v) ...) x)` |
+| `traverse` | | Traversable | `(.traverse m T.lift (#-> ...))` |
+| `sequence` | | Traversable | `(.sequence m T.lift)` |
 
 ```lisp
 (|> (maybe.lift "just a string")
@@ -946,28 +958,31 @@ Lifts a pointed monad into a `maybe-transformer` monad (`maybe-t`). The transfor
 
 Being a structure that is meant to make error handling more managable, `either` is useful whenever an operation might result in an exception and you want to convey that information instead of throwing the error. Implements these interfaces:
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `empty` | Yes | Monoid |
-| `zero` | Yes | Plus |
-| `to-string` | | Show |
-| `equals` | | Setoid |
-| `concat` | | Semigroup |
-| `map` | | Functor |
-| `bimap` | | Bifunctor |
-| `ap` | | Applicative |
-| `flat-map` / `chain` | | Monad |
-| `alt` | | Alternative |
-| `reduce` | | Foldable |
-| `traverse` | | Traversable |
-| `sequence` | | Traversable |
+_`e, ee` = either instances_
+
+| Method | Static? | Interface | Examples |
+| ------ | ------- | --------- | -------- |
+| `of` | Yes | Pointed | `(either.of 1)` |
+| `lift` | Yes | | `(either.lift 1)` |
+| `empty` | Yes | Monoid | `(either.empty)` |
+| `zero` | Yes | Plus | `(either.zero)` |
+| `to-string` | | Show | `(.to-string e)` |
+| `equals` | | Setoid | `(.equals e ee)` |
+| `concat` | | Semigroup | `(.concat e ee)` |
+| `map` | | Functor | `(.map e (#-> ...))` |
+| `bimap` | | Bifunctor | `(.bimap e (#-> ...) (#-> ...))` |
+| `ap` | | Applicative | `(.ap e ee)` |
+| `flat-map` / `chain` | | Monad | `(.flat-map e (#-> ...))` |
+| `alt` | | Alternative | `(.alt e ee)` |
+| `reduce` | | Foldable | `(.reduce e (#(x v) ...) x)` |
+| `traverse` | | Traversable | `(.traverse e T.lift (#-> ...))` |
+| `sequence` | | Traversable | `(.sequence e T.lift)` |
 
 ```lisp
 (defun ensure-string (value)
-  (cond ((string? value) (either.lift value))
-        :else (either.lift (error "The value " value " is not a string"))))
+  (if (string? value) 
+      (either.lift value)
+      (either.lift (error "The value " value " is not a string"))))
 
 (|> (ensure-string "user input")
     (.map (#-> (.to-upper-case)))
@@ -1002,34 +1017,36 @@ Lifts a pointed monad into a `either-transformer` monad (`either-t`). The transf
 
 A thin layer around native lists, `seq` provides various methods that make lists traversable, applicatives, etc. The implemented interfaces:
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `empty` | Yes | Monoid |
-| `zero` | Yes | Plus |
-| `to-string` | | Show |
-| `length` | | |
-| `equals` | | Setoid |
-| `concat` | | Semigroup |
-| `map` | | Functor |
-| `ap` | | Applicative |
-| `flat-map` / `chain` | | Monad |
-| `alt` | | Alternative |
-| `reduce` | | Foldable |
-| `fold-map` | | Foldable |
-| `fold` | | Foldable |
-| `traverse` | | Traversable |
-| `sequence` | | Traversable |
-| `filter` | | Filterable |
-| `find` | | |
-| `cons` | | |
-| `snoc` | | |
-| `take` | | |
-| `take-while` | | |
-| `drop` | | |
-| `drop-while` | | |
-| `reverse` | | |
+_`s, ss` = seq instances_
+
+| Method | Static? | Interface | Examples |
+| ------ | ------- | --------- | -------- |
+| `of` | Yes | Pointed | `(seq.of 1 2 3)` |
+| `lift` | Yes | | `(seq.lift 1)` |
+| `empty` | Yes | Monoid | `(seq.empty)` |
+| `zero` | Yes | Plus | `(seq.zero)` |
+| `to-string` | | Show | `(.to-string s)` |
+| `length` | | | `(.length s)` |
+| `equals` | | Setoid | `(.equals s ss)` |
+| `concat` | | Semigroup | `(.concat s ss)` |
+| `map` | | Functor | `(.map s (#-> ...))` |
+| `ap` | | Applicative | `(.ap s ss)` |
+| `flat-map` / `chain` | | Monad | `(.flat-map s (#-> ...))` |
+| `alt` | | Alternative | `(.alt s ss)` |
+| `reduce` | | Foldable | `(.reduce s (#(x v) ...) x)` |
+| `fold-map` | | Foldable | `(.fold-map s (#-> ...))` |
+| `fold` | | Foldable | `(.fold s maybe.lift)` |
+| `traverse` | | Traversable | `(.traverse s maybe.lift (#-> ...))` |
+| `sequence` | | Traversable | `(.sequence s maybe.lift)` |
+| `filter` | | Filterable | `(.filter s (#-> ...))` |
+| `find` | | | `(.find s (#-> ...))` |
+| `cons` | | | `(.cons s 1)` |
+| `snoc` | | | `(.snoc s 1)` |
+| `take` | | | `(.take s 3)` |
+| `take-while` | | | `(.take-while s (#-> ...))` |
+| `drop` | | | `(.drop s 3)` |
+| `drop-while` | | | `(.drop-while s (#-> ...))` |
+| `reverse` | | | `(.reverse s)` |
 
 ```lisp
 (|> (seq.lift (list 1 2 3 4 5))
@@ -1053,24 +1070,24 @@ A thin layer around native lists, `seq` provides various methods that make lists
 
 Mostly similiar to `either`, the `proof` sum type is useful whenever operations might result in  exceptions and you want to accumulate them. Usually, `proof` is used for things like validation. Implements these interfaces:
 
-| Method | Static? | Interface |
-| ------ | ------- | --------- |
-| `of` | Yes | Pointed |
-| `lift` | Yes | |
-| `empty` | Yes | Monoid |
-| `zero` | Yes | Plus |
-| `to-string` | | Show |
-| `equals` | | Setoid |
-| `concat` | | Semigroup |
-| `map` | | Functor |
-| `bimap` | | Bifunctor |
-| `ap` | | Applicative |
-| `flat-map` / `chain` | | Monad |
-| `alt` | | Alternative |
+| Method | Static? | Interface | Examples |
+| ------ | ------- | --------- | -------- |
+| `of` | Yes | Pointed | `(proof.of 1)` |
+| `lift` | Yes | | `(proof.lift 1)` |
+| `empty` | Yes | Monoid | `(proof.empty)` |
+| `zero` | Yes | Plus | `(proof.zero)` |
+| `to-string` | | Show | `(.to-string p)` |
+| `equals` | | Setoid | `(.equals p pp)` |
+| `concat` | | Semigroup | `(.concat p pp)` |
+| `map` | | Functor | `(.map p (#-> ...))` |
+| `bimap` | | Bifunctor | `(.bimap p (#-> ...))` |
+| `ap` | | Applicative | `(.ap p pp)` |
+| `flat-map` / `chain` | | Monad | `(.flat-map p (#-> ...))` |
+| `alt` | | Alternative | `(.alt p pp)` |
 
 ```lisp
 (defun is-not-empty (value)
-  (cond ((not (eql? " " (.trim value)))
+  (cond ((not (eql? "" (.trim value)))
          (proof.lift value))
         :else (proof.lift (error "EMPTY_VALUE"))))
 
