@@ -14,7 +14,7 @@ This overview mainly outlines the macros that come from pure Sibilisp, therefor 
 * [Conditionals](#conditionals)
 * [Variables and constants](#variables-and-constants)
   * [Assignment](#assignment)
-  * [Incrementing/Decrementing](#incrementing-decrementing)
+  * [Incrementing/Decrementing](#incrementingdecrementing)
   * [Getters](#getters)
 * [Loops](#loops)
 * [Types](#types)
