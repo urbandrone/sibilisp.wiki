@@ -13,9 +13,7 @@ This overview mainly outlines the macros that come from pure Sibilisp, therefor 
 * [Arithmetic and math](#arithmetics-and-math)
 * [Conditionals](#conditionals)
 * [Variables and constants](#variables-and-constants)
-  * [Assignment](#assignment)
-  * [Incrementing/Decrementing](#incrementingdecrementing)
-  * [Getters](#getters)
+* [Getters and setters](#getters-and-setters)
 * [Loops](#loops)
 * [Types](#types)
   * [Function](#functions)
@@ -755,6 +753,12 @@ of the type.
       (getf 'number-value))                    ; => 15
 ```
 
+To add a static method to a TTC, add the `:static` keyword:
+
+```lisp
+(defmethod addition of :static (value)
+  (addition value))
+```
 
 ### Tagged sum type constructors
 
@@ -812,7 +816,7 @@ A more idiomatic and concise version uses the `(match-sum)` macro (available sin
 Recursion in Sibilisp is implemented on the concept of trampolines. However, Sibilisp does a lot
 to ease the creation and the usage of trampolines as good as it can.
 
-Trampolines are created with the help of the `(loop .. )` and `(recur .. )` macros:
+Trampolines are created with the `(loop .. )` and `(recur .. )` macros:
 
 ```lisp
 (defun fibrec (until)
