@@ -33,10 +33,10 @@ This will install the Sibilisp CLI and transpiler, the base language Sibilant as
 The CLI supports a read-eval-print-loop (or REPL) mode where you can open up a Node REPL that evaluates Sibilisp code. Go the the folder where you installed Sibilisp and type in the fowllowing:
 
 ```bash
-sibilisp --repl
+npx sibilisp --repl
 ```
 
-> Or just `sibilisp -r`  
+> Or just `npx sibilisp -r`  
 
 This opens a new REPL that waits to evaluate Sibilisp code. To give you a visual feedback that you are working in a Sibilisp REPL instance, the prompt should change to:
 
@@ -115,20 +115,20 @@ Then transpile and voilà! 🥳
 OK, switch back to the terminal and type the following to compile what you've written:
 
 ```bash
-sibilisp --src src/ --dest build/uncompressed/
+npx sibilisp --src src/ --dest build/uncompressed/
 ```
 
 > You can use a shorter form as well:  
-> `sibilisp -s src/ -d build/uncompressed/`
+> `npx sibilisp -s src/ -d build/uncompressed/`
 
  In case you want to use your resulting JavaScript as ES2015+ module, the CLI allows to define the type of output file that is generated via the `--filetype` or `-f` argument. It accepts the values `js` (default value) or `mjs` and generates `.js` or `.mjs` files respectively.
 
 ```bash
-sibilisp --src src/ --dest build/uncompressed/ --filetype mjs
+npx sibilisp --src src/ --dest build/uncompressed/ --filetype mjs
 ```
 
 > The equivalent short form is:  
-> `sibilisp -s src/ -d build/uncompressed/ -f mjs`
+> `npx sibilisp -s src/ -d build/uncompressed/ -f mjs`
 
 ------
 
