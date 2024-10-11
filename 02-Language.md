@@ -55,13 +55,13 @@ Below you'll find a table of all types that Sibilisp supports.
 | Null		| `null`	         | `(nil)`	 	 |
 | String	| `"abc"` `'abc'`        | `"abc"` 	 	 |
 | Boolean	| `true` `false`        | `true` `false` 	 	 |
-| Int (Number)	| `1` `1000000`  	 | `1` `1,000,000` 	 |
+| Int (Number)	| `1000000`  	 | `1000000` / `1,000,000` 	 |
 | Float (Number)| `1.5` 		 | `1.5` 		 |
 | RegExp	| `/\w+/g`		 | `(regex "\\w+" 'g)`	 |
 | Array		| `[1, 2, 3]`		 | `(list 1 2 3)` 	 |
 | Object	| `{a: 1, b: 2}`   	 | `(hash a 1 b 2)`	 |
 | Function	| `function fn() { .. }` | `(defun fn () ..)`	 |
-| Lambda	| `(a) => a` 		 | `(lambda (a) a)` 	 |
+| Lambda	| `(a) => a` 		 | `(lambda (a) a)` / `(#(a) a)` |
 | Date          | `new Date(2020, 0, 1)` | `(date 2020 0 1)`     |
 | Promise	| `new Promise( .. )`	 | `(future ..)`	 |
 | Generator	| `function* fn() { .. }`| `(generator fn () ..)`|
