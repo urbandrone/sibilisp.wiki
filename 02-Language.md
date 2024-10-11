@@ -224,17 +224,17 @@ object, write curly parans around the property names you want to use. However, i
 Examples of `(hash)` and `(list)` destructuring are shown below:
 
 ```lisp
-;;; destructure a (hash)
 (defun sum-a-b ({ a b })
   (+ a b))
+
+(sum-a-b (hash :a 5 :b 10 :c 20)) ; => 15
 ```
 
 ```lisp
-;;; destructure a (list)
 (defun sum-first-two ([ a b ])
   (+ a b))
 
-(sum-first-two (list 5 10)) ; => 15
+(sum-first-two (list 5 10 20)) ; => 15
 ```
 
 #### Lambdas
