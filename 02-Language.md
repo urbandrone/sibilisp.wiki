@@ -8,14 +8,9 @@ This overview mainly outlines the macros that come from pure Sibilisp, therefor 
 ***
 ## Contents
 
-* [Flow control](#flow-control)
-* [Comparison operators](#comparison-operators)
-* [Arithmetic and math](#arithmetics-and-math)
-* [Conditionals](#conditionals)
-* [Variables and constants](#variables-and-constants)
-* [Getters and setters](#getters-and-setters)
-* [Loops](#loops)
+* [General information](#general-information)
 * [Types](#types)
+  * [Numbers](#numbers)
   * [Function](#functions)
   * [Date](#date)
   * [Hash](#hash)
@@ -24,6 +19,12 @@ This overview mainly outlines the macros that come from pure Sibilisp, therefor 
   * [Regex](#regex)
   * [Generator](#generator)
   * [Future](#future)
+* [Language constructs]
+  * [Flow control](#flow-control)
+  * [Conditionals](#conditionals)
+  * [Variables and constants](#variables-and-constants)
+  * [Getters and setters](#getters-and-setters)
+  * [Loops](#loops)
 * [Custom types](#custom-types)
   * [Tagged type constructors](#tagged-type-constructors)
   * [Tagged sum type constructors](#tagged-sum-type-constructors)
@@ -32,19 +33,93 @@ This overview mainly outlines the macros that come from pure Sibilisp, therefor 
 
 ***
 
+# General information
 
-## Flow control
+Sibilisp is based on JavaScript and as such, there are certain language-level features that nothing based on JS can provide - for example, a full-blown implementation of pattern matching in the sense of Haskell for example is _impossible_ to implement. For the same reasons, the following sentence is to be considered:
 
-Complementing Sibilant's `pipe` or `|>` macro, Sibilisp provides the `pipe-right` or `<|` macro.
+Parts of JavaScript rely on _statements_ rather than _expressions_ (which is completely fine for JavaScript but not for Sibilisp), therefor some special forms of certain macros have to be used in such places. The following table shows the available macros and their counterparts which are postfixed with a `*`:
+
+| Normal macro | Statement |
+| ------------ | --------- |
+| `(if ... )` | `(if* ... )` |
+| `(while ... )` | `(while* ... )` |
+| `(for ... )` | `(for* ... )` |
+
+# Types
+
+Below you'll find a table of all types that Sibilisp supports.
+
+|Type 		| JavaScript	         | Sibilisp		 |
+|---------------|------------------------|-----------------------|
+| Undefined 	| `undefined` 	 	 | `(void)` 		 |
+| Null		| `null`	         | `(nil)`	 	 |
+| String	| `"abc"` `'abc'`        | `"abc"` 	 	 |
+| Boolean	| `true` `false`        | `true` `false` 	 	 |
+| Int (Number)	| `1` `1000000`  	 | `1` `1,000,000` 	 |
+| Float (Number)| `1.5` 		 | `1.5` 		 |
+| RegExp	| `/\w+/g`		 | `(regex "\\w+" 'g)`	 |
+| Array		| `[1, 2, 3]`		 | `(list 1 2 3)` 	 |
+| Object	| `{a: 1, b: 2}`   	 | `(hash a 1 b 2)`	 |
+| Function	| `function fn() { .. }` | `(defun fn () ..)`	 |
+| Lambda	| `(a) => a` 		 | `(lambda (a) a)` 	 |
+| Date          | `new Date(2020, 0, 1)` | `(date 2020 0 1)`     |
+| Promise	| `new Promise( .. )`	 | `(future ..)`	 |
+| Generator	| `function* fn() { .. }`| `(generator fn () ..)`|
+| Map		| `new Map([['a', 1]])`	 | `(dict 'a 1)`	 |
+| Set		| `new Set([1, 2, 3])`	 | `(mset 1 2 3)`        |
+| Error         | `new Error("message")` | `(error "message")`   |
+
+
+#### Type checking
+
+All listed types have built-in type checking macros that end with a question mark. All of them accept multiple values.
+
+| JavaScript                                  | Sibilisp                           |
+|---------------------------------------------|------------------------------------|
+| `a === null`                                | `(nil? a)`                         |
+| `a === undefined`                           | `(void? a)`                        |
+| `Number.isNaN(a)`                           | `(nan? a)`                         |
+| `typeof a === 'string'`                     | `(string? a)`                      |
+| `typeof a === 'number' && !Number.isNaN(a)` | `(number? a)`                      |
+| `typeof a === 'function'`                   | `(function? a)`                    |
+| `Array.isArray(a)`                          | `(list? a)`                        |
+| `a != null && a.constructor === RegExp`     | `(regex? a)`                       |
+| `a != null && a.constructor === Object`     | `(hash? a)`                        |
+| `a != null && a.constructor === Map`        | `(dict? a)`                        |
+| `a != null && a.constructor === Set`        | `(mset? a)`                        |
+| `a != null && a.constructor === Date`       | `(date? a)`                        |
+| `a != null && a.constructor === Promise`    | `(future? a)`                      |
+| `a != null && a.constructor === GeneratorFunction` | `(generator? a)`            |
+| `a == null`                                 | `(nothing? a)`                     |
+| `a != null`                                 | `(exists? a)`                      |
+| `typeof a !== 'undefined'`                  | `(defined? a)`                     |
+| `a instanceof Error`                        | `(error? a)`                       |
+
+#### Type coercion
+
+Sibilisp provides several type coercion macros:
+
+| JavaScript          | Sibilisp              |
+|---------------------|-----------------------|
+| `String(a)`         | `(as-string a)`       |
+| `Number(a)`         | `(as-number a)`       |
+| `Boolean(a)`        | `(as-boolean a)`      |
+| `Array.from(a)`     | `(as-list a)`         |
+
+#### Errors
+
+The `(error)` macro has a special variant, that allows to throw errors and interrupt the program, called `(error!)`. 
 
 ```lisp
-(<| (list 1 2 3)
-    (as-boolean)
-    (.find (lambda (n) 
-            (eql? 0 (% n 2)))))
+(error "Message")   ; new Error("Message")
+
+(error! "Message")  ; throw new Error("Message")
 ```
 
-## Comparison operators
+
+### Numbers
+
+#### Comparison operators
 
 Several comparison operators are available for Sibilisp:
 
@@ -58,38 +133,17 @@ Several comparison operators are available for Sibilisp:
 | `a >= b`           | `(>= a b)`        |
 
 
-## Arithmetics and math
+#### Arithmetics and math
 
 Sibilisp supports the usual arithmetics.
 
-#### Addition
 ```lisp
-(+ 4 2 1) ; => 7
-```
-
-#### Subtraction
-```lisp
-(- 4 2 1) ; => 1
-```
-
-#### Multiplication
-```lisp
-(* 4 2 1) ; => 8
-```
-
-#### Division
-```lisp
-(/ 4 2 1) ; => 2
-```
-
-#### Rest / Modulo
-```lisp
-(mod 4 2 1) ; => 0
-```
-
-#### Exponentiation
-```lisp
-(** 4 2 1) ; => 16
+(+ 4 2 1) ; 4 + 2 + 1
+(- 4 2 1) ; 4 - 2 - 1
+(* 4 2 1) ; => 4 * 2 * 1
+(/ 4 2 1) ; => 4 / 2 / 1
+(** 4 2 1) ; => 4 ** 2 ** 1
+(mod 4 2 1) ; => 4 % 2 % 1
 ```
 
 Sibilisp also provides macros for all static methods of the `Math` object and, of course, all common math related operators.
@@ -128,12 +182,384 @@ Sibilisp also provides macros for all static methods of the `Math` object and, o
 
 
 
+### Functions
+
+Functions are one of the main building blocks of every Sibilisp program. Named functions can be defined using the `(defun .. )` macro: 
+
+```lisp
+(defun add-five (n)
+  (+ n 5))
+```
+
+#### Function arguments
+
+Sibilisp's functions do support positional and rest parameters, the same way JavaScript does.
+
+```lisp
+(defun div-zero-safe (a b ...rest)
+  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
+    (/ (ternary (eql? a (void)) 1 a)
+       (ternary (eql? b (void)) 1 b) 
+       ...ns)))
+```
+
+For positional arguments, before Sibilisp reached version 0.8.0, a default value would be set through the `(default .. )` macro. Since version 0.8.0, Sibilisp also supports default arguments without using `(default .. )`, and instead wrapping the argument and the default value in additional parantheses. The aforementioned `(div-zero-safe .. )` function can then be rewritten like this:
+
+```lisp
+;; Default arguments before 0.8.0
+(defun div-zero-safe (a b ...rest)
+  (default a 1 b 1)
+  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
+    (/ a b ...ns)))
+
+;; Default arguments since 0.8.0
+(defun div-zero-safe ((a 1) (b 1) ...rest)
+  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
+    (/ a b ...ns)))
+```
+
+Argument destructuring is supported, too. For example, to destructure a `(hash .. )`
+object, write curly parans around the property names you want to use. However, it isn't possible to use argument destructuring _and_ a default value together.
+
+Examples of `(hash)` and `(list)` destructuring are shown below:
+
+```lisp
+;;; destructure a (hash)
+(defun sum-a-b ({ a b })
+  (+ a b))
+```
+
+```lisp
+;;; destructure a (list)
+(defun sum-first-two ([ a b ])
+  (+ a b))
+
+(sum-first-two (list 5 10)) ; => 15
+```
+
+#### Lambdas
+
+Lambdas are anonymous functions that you can create in two ways:  
+Using the `(lambda ..)` macro or it's alias `(# ..)`. It's recommended to use `#`. 
+
+```lisp
+(defun pad-all (items (s "it-") (n 2))
+  (.map items (#-> (as-string)
+                   (.pad-start n s))))
+```
+
+
+> **INFO**   
+> Lambdas have the same capabilities that functions defined with `(defun .. )` have in regards to arguments and destructuring , but you need to define default argument values with the `(default .. )` macro.
+
+> **TIP**  
+> Make sure to read about lambdas in the [Sibilant docs](docs.sibilant.org) 
+
+
+### Date
+
+To create dates, Sibilisp provides a `(date)`, and some related macros.
+
+```lisp
+(date 2020 0 1 18 5 57)              ; new Date(2020 ... )
+```
+
+#### Current time in UTC milliseconds
+```lisp
+(defvar now-utc (date-now-utc))
+```
+
+#### Current time in local milliseconds
+```lisp
+(defvar now (date-now))
+```
+
+#### Cloning a date
+```lisp
+(defvar jan-1st-2020 (date 2020 0 1))
+
+(date-clone jan-1st-2020)
+```
+
+#### Create a date from an ISO string
+```lisp
+(defvar jan-1st-2020 (date-parse '2020-01-01'))
+```
+
+> Note:  
+> `(date-parse)` transpiles into JavaScript's `Date.parse` and therefor underlies some restrictions in what ISO strings can be passed in. An explanation can be found here: [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse#date_time_string_format)
+
+
+### List
+
+You can use Sibilant's `(list)` macro as well as all other list-related macros. Sibilisp adds the `list-clone` macro for symmetry reasons with the other types.
+
+```lisp
+(list "a" "b" "c")              ; ["a", "b", "c"]
+```
+
+For list access, Sibilisp also ships specialized macros that complement those coming with Sibilant.
+
+```lisp
+(defvar nums (list 1 2 3 4))
+
+(first nums) ; => 1
+(second nums) ; => 2
+(third nums) ; => 3
+(last nums) ; => 4
+(butlast nums) ; => (list 1 2 3)
+(rest nums) ; => (list 2 3 4)
+```
+
+#### Cloning a list
+```lisp
+(defvar nums (list 1 2 3 4))
+
+(list-clone nums) ; => (list 1 2 3 4)
+```
+
+> Note:  
+> Sibilant allows to write `[]` for list creation and you can use this style if you like, however it is discouraged because it makes it less clear when creation or destructuring takes place. Another argument is that by using square brackets, list creation uses completely different syntax than - for example - `(dict)` creation uses.
+
+
+
+### Hash
+
+A `(hash)` in Sibilisp corresponds to a plain JavaScript `Object`. You can create and destructure hash values
+into variable values. Hash values can also be created as JSON-compatible structures, if you follow [the rules](https://tools.ietf.org/html/rfc8259):
+
+```lisp
+(defvar jdoe (hash 'name (list "John" "Doe")
+                   'user-id "ujd2...t"))
+
+```
+
+Destructuring still works the same:
+```lisp
+(defvar { name user-id } jdoe)
+```
+
+This will (roughly) compile into:
+```js
+let jdoe = { "name": ["John", "Doe"], "userId": "ujd2...t" };
+let name = jdoe.name,
+    userId = jdoe.userId;
+```
+
+#### Merging hash objects
+```lisp
+(defconstant *a* (hash :a 0)
+             *b* (hash :b 1))
+
+;; Performs a pure/non-destructive merge, returns a
+;; new hash with *a* and *b* merged into
+(hash-merge *a* *b*)
+
+;; Performs an unpure/destructive merge, alters
+;; the *a* constant
+(hash-merge! *a* *b*)
+```
+
+#### Get a key-value list from a hash
+```lisp
+(defconstant *a* (hash :a 0))
+
+(hash-pairs *a*) ; => (list (list a 0))
+```
+
+#### Get a key list from a hash
+```lisp
+(defconstant *a* (hash :a 0))
+
+(hash-keys *a*) ; => (list "a")
+```
+
+#### Get a value list from a hash
+```lisp
+(defconstant *a* (hash :a 0))
+
+(hash-values *a*) ; => (list 0)
+```
+
+#### Create a new hash from a base
+```lisp
+(hash-create (getf instance 'prototype))       ; Object.create(instance.prototype)
+
+(hash-create)                                  ; Object.create(null)
+```
+
+#### Clone a hash (shallow)
+```lisp
+(hash-clone a)                                  
+```
+
+> Note:  
+> Sibilant allows to write `{}` for hash creation and you can use this style if you like, however it is discouraged because it makes it less clear when creation or destructuring takes place. Another argument is that by using curly braces, hash creation uses completely different syntax than - for example - `(dict)` creation uses.
+
+### Dict
+
+The `(dict .. )` structure corresponds to the JavaScript `Map` structure. 
+
+#### Create a dict
+```lisp
+(dict 'a 1 2 (gensym "b"))
+```
+
+#### Merging dict objects
+```lisp
+(defconstant *a* (dict 'a 0)
+             *b* (dict 'b 1))
+
+;; Performs a pure/non-destructive merge, returns a
+;; new dict with *a* and *b* merged into
+(dict-merge *a* *b*)
+
+;; Performs an unpure/destructive merge, alters
+;; the *a* constant
+(dict-merge! *a* *b*)
+```
+
+#### Get a key-value list from a dict
+```lisp
+(defconstant *a* (dict 'a 0))
+
+(dict-pairs *a*) ; => (list (list 'a 0))
+```
+
+#### Get a key list from a dict
+```lisp
+(defconstant *a* (dict 'a 0))
+
+(dict-keys *a*) ; => (list "a")
+```
+
+#### Get a value list from a dict
+```lisp
+(defconstant *a* (dict 'a 0))
+
+(dict-values *a*) ; => (list 0)
+```
+
+#### Clone a dict (shallow)
+```lisp
+(dict-clone a)                                  
+```
+
+### MSet
+
+The `(mset .. )` (short for mathematical set) corresponds to JavaScript's `Set` structures. 
+
+#### Create an mset
+```lisp
+(mset 0 1 1)
+```
+
+#### Merging mset's
+```lisp
+(defconstant *a* (mset 0 1)
+             *b* (mset 1))
+
+;; Performs a pure/non-destructive merge, returns a
+;; new mset with *a* and *b* merged into
+(mset-merge *a* *b*)
+
+;; Performs an unpure/destructive merge, alters
+;; the *a* constant
+(mset-merge! *a* *b*)
+```
+
+#### Get a key-value list from an mset
+```lisp
+(defconstant *a* (mset 0 1 1))
+
+(mset-pairs *a*) ; => (list (list 0 1))
+```
+
+#### Get a value list from a mset
+```lisp
+(defconstant *a* (mset 0 1 1))
+
+(mset-values *a*) ; => (list 0 1)
+```
+
+#### Clone an mset (shallow)
+```lisp
+(mset-clone a)                                  
+```
+
+### Regex
+Regular expressions can be created with the `(regex .. )` macro. It is necessary to double escape backslashes:
+
+```lisp
+(defvar regex-foo-call (regex "\\(foo\\)" 'g))
+```
+
+#### Clone a regex (clone has last index resetted)
+```lisp
+(regex-clone a)                                  
+```
+
+### Generator
+Generators are available in Sibilisp with the `(generator)` macro. For yielding, the `(yields)` and `(yields-all)` macros have to be used. To return a final value, utilize the `(return)` macro.
+
+> Remember that generators use _statements_, so you cannot use the ususal `(if)`, `(while)` or `(for)` macros inside a generator!
+
+#### Example of creating a generator
+```lisp
+(generator range-ints (start stop step)
+  (defvar n (ternary (number? start) start 0)
+          m (ternary (number? stop) stop 100)
+          i (ternary (number? step) step 1))
+  (while* (< n m)
+    (yields n)
+    (incr-by n i))
+  (return m))
+```
+
+#### Generator type-checking
+```lisp
+(generator? range-ints)
+```
+
+### Future
+
+Sibilisp provides special macros for creating and working with `Promise`s. In Sibilisp, promises are named `future` to represent that they contain a value in the future.
+
+Usually, a `future` is created with the equally named macro:
+```lisp
+(future (resolve reject)
+  (if (user-is-logged-in?)
+      (resolve (get-user-data))
+      (reject (error "You have to be logged in!"))))
+```
+##### Other future related macros
+
+1. `(future-resolve any-value)`
+2.  `(future-reject (error "failure"))`
+3.  `(future-all ...(.map values future-returning-function))`
+4.  `(future-any ...(.map values future-returning-function))`. 
+
+
+
+# Language constructs
+
+## Flow control
+
+Complementing Sibilant's `pipe` or `|>` macro, Sibilisp provides the `pipe-right` or `<|` macro.
+
+```lisp
+(<| (list 1 2 3)
+    (as-boolean)
+    (.find (lambda (n) 
+            (eql? 0 (% n 2)))))
+```
+
 ## Conditionals
 
-Conditional macros are used for control flow in a program. The following list gives a brief overview
-about all conditional macros available in Sibilisp.
+Conditional macros are used for control flow in a program. The following list gives a brief overview about all conditional macros available in Sibilisp.
 
 #### ternary operator
+
 ```lisp
 (ternary (eql? a b) "Yep" "Nope")        ; ((a === b) ? "Yep" : "Nope")
 ```
@@ -262,40 +688,6 @@ Using `(with-fields .. )` also allows to get the fields of structures. Which one
   (.log console (+ "Hello " firstname " " lastname)))
 ```
 
-### List accessors
-
-For list access, Sibilisp also ships specialized macros that complement those coming with Sibilant.
-
-#### first
-```lisp
-(first (list 1 2 3 4)) ; => 1
-```
-
-#### second
-```lisp
-(second (list 1 2 3 4)) ; => 2
-```
-
-#### third
-```lisp
-(third (list 1 2 3 4)) ; => 3
-```
-
-#### last
-```lisp
-(last (list 1 2 3 4)) ; => 4
-```
-
-#### butlast
-```lisp
-(butlast (list 1 2 3 4)) ; => (list 1 2 3)
-```
-
-#### rest
-```lisp
-(rest (list 1 2 3 4)) ; => (list 2 3 4)
-```
-
 
 ## Loops
 
@@ -313,405 +705,6 @@ compiles into a JavaScript `for-of` loop.
 (while (< i 10)
   (.log console (incr i)))
 ```
-
-# Types
-
-Below you'll find a table of all types that Sibilisp supports.
-
-|Type 		| JavaScript	         | Sibilisp		 |
-|---------------|------------------------|-----------------------|
-| Undefined 	| `undefined` 	 	 | `(void)` 		 |
-| Null		| `null`	         | `(nil)`	 	 |
-| String	| `"abc"` `'abc'`        | `"abc"` 	 	 |
-| Boolean	| `true` `false`        | `true` `false` 	 	 |
-| Int (Number)	| `1` `1000000`  	 | `1` `1,000,000` 	 |
-| Float (Number)| `1.5` 		 | `1.5` 		 |
-| RegExp	| `/\w+/g`		 | `(regex "\\w+" 'g)`	 |
-| Array		| `[1, 2, 3]`		 | `(list 1 2 3)` 	 |
-| Object	| `{a: 1, b: 2}`   	 | `(hash a 1 b 2)`	 |
-| Function	| `function fn() { .. }` | `(defun fn () ..)`	 |
-| Lambda	| `(a) => a` 		 | `(lambda (a) a)` 	 |
-| Date          | `new Date(2020, 0, 1)` | `(date 2020 0 1)`     |
-| Promise	| `new Promise( .. )`	 | `(future ..)`	 |
-| Generator	| `function* fn() { .. }`| `(generator fn () ..)`|
-| Map		| `new Map([['a', 1]])`	 | `(dict 'a 1)`	 |
-| Set		| `new Set([1, 2, 3])`	 | `(mset 1 2 3)`        |
-| Error         | `new Error("message")` | `(error "message")`   |
-
-
-#### Type checking
-
-All listed types have built-in type checking macros that end with a question mark. All of them accept multiple values.
-
-| JavaScript                                  | Sibilisp                           |
-|---------------------------------------------|------------------------------------|
-| `a === null`                                | `(nil? a)`                         |
-| `a === undefined`                           | `(void? a)`                        |
-| `Number.isNaN(a)`                           | `(nan? a)`                         |
-| `typeof a === 'string'`                     | `(string? a)`                      |
-| `typeof a === 'number' && !Number.isNaN(a)` | `(number? a)`                      |
-| `typeof a === 'function'`                   | `(function? a)`                    |
-| `Array.isArray(a)`                          | `(list? a)`                        |
-| `a != null && a.constructor === RegExp`     | `(regex? a)`                       |
-| `a != null && a.constructor === Object`     | `(hash? a)`                        |
-| `a != null && a.constructor === Map`        | `(dict? a)`                        |
-| `a != null && a.constructor === Set`        | `(mset? a)`                        |
-| `a != null && a.constructor === Date`       | `(date? a)`                        |
-| `a != null && a.constructor === Promise`    | `(future? a)`                      |
-| `a != null && a.constructor === GeneratorFunction` | `(generator? a)`            |
-| `a == null`                                 | `(nothing? a)`                     |
-| `a != null`                                 | `(exists? a)`                      |
-| `typeof a !== 'undefined'`                  | `(defined? a)`                     |
-| `a instanceof Error`                        | `(error? a)`                       |
-
-#### Type coercion
-
-Sibilisp provides several type coercion macros:
-
-| JavaScript          | Sibilisp              |
-|---------------------|-----------------------|
-| `String(a)`         | `(as-string a)`       |
-| `Number(a)`         | `(as-number a)`       |
-| `Boolean(a)`        | `(as-boolean a)`      |
-| `Array.from(a)`     | `(as-list a)`         |
-
-#### Specials
-
-The `(error)` macro has a special variant, that allows to throw errors and interrupt the program, called `(error!)`. 
-
-```lisp
-(error "Message")   ; Creates a new Error
-
-(error! "Message")  ; Creates and throws a new Error
-```
-
-### Functions
-
-Functions are one of the main building blocks of every Sibilisp program. Named functions can be defined using the `(defun .. )` macro: 
-
-```lisp
-(defun add-five (n)
-  (+ n 5))
-```
-
-#### Function arguments
-
-Sibilisp's functions do support positional and rest parameters, the same way JavaScript does.
-
-```lisp
-(defun div-zero-safe (a b ...rest)
-  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
-    (/ (ternary (eql? a (void)) 1 a)
-       (ternary (eql? b (void)) 1 b) 
-       ...ns)))
-```
-
-For positional arguments, before Sibilisp reached version 0.8.0, a default value would be set through the `(default .. )` macro. Since version 0.8.0, Sibilisp also supports default arguments without using `(default .. )`, and instead wrapping the argument and the default value in additional parantheses. The aforementioned `(div-zero-safe .. )` function can then be rewritten like this:
-
-```lisp
-;; Default arguments before 0.8.0
-(defun div-zero-safe (a b ...rest)
-  (default a 1 b 1)
-  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
-    (/ a b ...ns)))
-
-;; Default arguments since 0.8.0
-(defun div-zero-safe ((a 1) (b 1) ...rest)
-  (let ((ns (.filter rest (lambda (n) (not (= 0 n))))))
-    (/ a b ...ns)))
-```
-
-Argument destructuring is supported, too. For example, to destructure a `(hash .. )`
-object, write curly parans around the property names you want to use. However, it isn't possible to use argument destructuring _and_ a default value together.
-
-Examples of `(hash)` and `(list)` destructuring are shown below:
-
-```lisp
-;;; destructure a (hash)
-(defun sum-a-b ({ a b })
-  (+ a b))
-```
-
-```lisp
-;;; destructure a (list)
-(defun sum-first-two ([ a b ])
-  (+ a b))
-
-(sum-first-two (list 5 10)) ; => 15
-```
-
-#### Lambdas
-
-Lambdas are anonymous functions that you can create in two ways:  
-Using the `(lambda ..)` macro or it's alias `(# ..)`. 
-
-> Lambdas have the same capabilities in regards to arguments and destructuring 
-> that functions defined with `(defun .. )` have, but you need to define default argument values with the `(default .. )` macro.
-
-```lisp
-(defun zip-with (fn a-list b-list)
-  (.map a-list (lambda (item index)
-                 (fn item (getf b-list index))))
-```
-
-```lisp
-(defun zip-with (fn a-list b-list)
-  (.map a-list (#(item index)
-                 (fn item (getf b-list index))))
-```
-
-> **TIP** 
-> 
-> Sibilant (and hence Sibilisp) provides other lambda macros 
-> (like `(#-> ..)`) as well that you can use. You can read more about
-> these in the [Sibilant docs](docs.sibilant.org) 
-
-
-### Date
-
-To create dates, Sibilisp provides a `(date)`, and some related macros.
-
-```lisp
-(date 2020 0 1 18 5 57)              ; new Date(2020 ... )
-```
-
-#### Current time in UTC milliseconds
-```lisp
-(defvar now-utc (date-now-utc))
-```
-
-#### Current time in local milliseconds
-```lisp
-(defvar now (date-now))
-```
-
-#### Cloning a date
-```lisp
-(defvar jan-1st-2020 (date 2020 0 1))
-
-(date-clone jan-1st-2020)
-```
-
-#### Create a date from an ISO string
-```lisp
-(defvar jan-1st-2020 (date-parse '2020-01-01'))
-```
-
-> Note:  
-> `(date-parse)` transpiles into JavaScript's `Date.parse` and therefor underlies some restrictions in what ISO strings can be passed in. An explanation can be found here: [MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse#date_time_string_format)
-
-### Hash
-
-A `(hash)` in Sibilisp corresponds to a plain JavaScript `Object`. You can create and destructure hash values
-into variable values. Hash values can also be created as JSON-compatible structures, if you follow [the rules](https://tools.ietf.org/html/rfc8259):
-
-```lisp
-(defvar jdoe (hash 'name (list "John" "Doe")
-                   'user-id "ujd2...t"))
-
-(defvar { name user-id } jdoe)
-```
-
-This will (roughly) compile into:
-```js
-let jdoe = { "name": ["John", "Doe"], "userId": "ujd2...t" };
-let name = jdoe.name,
-    userId = jdoe.userId;
-```
-
-#### Merging hash objects
-```lisp
-(defconstant *a* (hash :a 0)
-             *b* (hash :b 1))
-
-;; Performs a pure/non-destructive merge, returns a
-;; new hash with *a* and *b* merged into
-(hash-merge *a* *b*)
-
-;; Performs an unpure/destructive merge, alters
-;; the *a* constant
-(hash-merge! *a* *b*)
-```
-
-#### Get a key-value list from a hash
-```lisp
-(defconstant *a* (hash :a 0))
-
-(hash-pairs *a*) ; => (list (list a 0))
-```
-
-#### Get a key list from a hash
-```lisp
-(defconstant *a* (hash :a 0))
-
-(hash-keys *a*) ; => (list "a")
-```
-
-#### Get a value list from a hash
-```lisp
-(defconstant *a* (hash :a 0))
-
-(hash-values *a*) ; => (list 0)
-```
-
-#### Create a new hash from a base
-```lisp
-(hash-create (getf instance 'prototype))       ; Object.create(instance.prototype)
-
-(hash-create)                                  ; Object.create(null)
-```
-
-#### Clone a hash (shallow)
-```lisp
-(hash-clone a)                                  
-```
-
-### Dict
-
-The `(dict .. )` structure corresponds to the JavaScript `Map` structure. 
-
-#### Create a dict
-```lisp
-(dict 'a 1 2 (gensym "b"))
-```
-
-#### Merging dict objects
-```lisp
-(defconstant *a* (dict 'a 0)
-             *b* (dict 'b 1))
-
-;; Performs a pure/non-destructive merge, returns a
-;; new dict with *a* and *b* merged into
-(dict-merge *a* *b*)
-
-;; Performs an unpure/destructive merge, alters
-;; the *a* constant
-(dict-merge! *a* *b*)
-```
-
-#### Get a key-value list from a dict
-```lisp
-(defconstant *a* (dict 'a 0))
-
-(dict-pairs *a*) ; => (list (list 'a 0))
-```
-
-#### Get a key list from a dict
-```lisp
-(defconstant *a* (dict 'a 0))
-
-(dict-keys *a*) ; => (list "a")
-```
-
-#### Get a value list from a dict
-```lisp
-(defconstant *a* (dict 'a 0))
-
-(dict-values *a*) ; => (list 0)
-```
-
-#### Clone a dict (shallow)
-```lisp
-(dict-clone a)                                  
-```
-
-### MSet
-
-The `(mset .. )` (short for mathematical set) corresponds to `Set` structures. 
-
-#### Create an mset
-```lisp
-(mset 0 1 1)
-```
-
-#### Merging mset's
-```lisp
-(defconstant *a* (mset 0 1)
-             *b* (mset 1))
-
-;; Performs a pure/non-destructive merge, returns a
-;; new mset with *a* and *b* merged into
-(mset-merge *a* *b*)
-
-;; Performs an unpure/destructive merge, alters
-;; the *a* constant
-(mset-merge! *a* *b*)
-```
-
-#### Get a key-value list from an mset
-```lisp
-(defconstant *a* (mset 0 1 1))
-
-(mset-pairs *a*) ; => (list (list 0 1))
-```
-
-#### Get a value list from a mset
-```lisp
-(defconstant *a* (mset 0 1 1))
-
-(mset-values *a*) ; => (list 0 1)
-```
-
-#### Clone an mset (shallow)
-```lisp
-(mset-clone a)                                  
-```
-
-### Regex
-Regular expressions can be created with the `(regex .. )` macro. It is necessary to double escape backslashes:
-
-```lisp
-(defvar regex-foo-call (regex "\\(foo\\)" 'g))
-```
-
-#### Clone a regex (clone has last index resetted)
-```lisp
-(regex-clone a)                                  
-```
-
-### Generator
-Generators are available in Sibilisp. However, since JavaScript's generators rely on _statements_ rather than _expressions_ (which is completely fine for JavaScript), some special forms of certain macros have to be used with generators.
-
-* `(if ... )` becomes `(if* ... )`
-* `(while ... )` becomes `(while* ... )`
-* `(for ... )` becomes `(for* ... )`
-
-For yielding, the `(yields)` and `(yields-all)` macros have to be used. To return a final value, utilize the `(return)` macro.
-
-#### Example of creating a generator
-```lisp
-(generator range-ints (start stop step)
-  (defvar n (ternary (number? start) start 0)
-          m (ternary (number? stop) stop 100)
-          i (ternary (number? step) step 1))
-  (while* (< n m)
-    (yields n)
-    (incr-by n i))
-  (return m))
-```
-
-#### Generator type-checking
-```lisp
-(generator? range-ints)
-```
-
-### Future
-
-Sibilisp provides special macros for creating and working with `Promise`s. In Sibilisp, promises are named `future`.
-
-Usually, a future is created with the equally named macro:
-```lisp
-(future (resolve reject)
-  (if (user-is-logged-in?)
-      (resolve (get-user-data))
-      (reject (error "You have to be logged in!"))))
-```
-##### Other future related macros
-
-1. `(future-resolve any-value)`
-2.  `(future-reject (error "failure"))`
-3.  `(future-all ...(.map values future-returning-function))`
-4.  `(future-any ...(.map values future-returning-function))`. 
 
 # Custom types
 
@@ -808,24 +801,6 @@ A more idiomatic and concise version uses the `(match-sum)` macro (available sin
                     (:hex (h) (+ "#" h))))
 
 (show-color *main-color*) ; => "hsl(4, 80%, 50%)"
-```
-
-
-# Recursion
-
-Recursion in Sibilisp is implemented on the concept of trampolines. However, Sibilisp does a lot
-to ease the creation and the usage of trampolines as good as it can.
-
-Trampolines are created with the `(loop .. )` and `(recur .. )` macros:
-
-```lisp
-(defun fibrec (until)
-  (loop ((n 1) (m 1) (r ""))
-    (cond ((>= n until) r)
-          ((= n 1) (recur (+ n m) n (+ n " " n)))
-          :else (recur (+ n m) n (+ r " " n)))))
-
-(fibrec 500) ; => "1 1 2 3 5 8 13 21 34 55 89 144 233 377" 
 ```
 
 # Import/Export
