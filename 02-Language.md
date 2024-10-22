@@ -25,11 +25,11 @@ This overview mainly outlines the macros that come from pure Sibilisp, therefor 
   * [Variables and constants](#variables-and-constants)
   * [Getters and setters](#getters-and-setters)
   * [Loops](#loops)
+  * [Recursion](#recursion)
+  * [Import/Export](#importexport)
 * [Custom types](#custom-types)
   * [Tagged type constructors](#tagged-type-constructors)
   * [Tagged sum type constructors](#tagged-sum-type-constructors)
-* [Recursion](#recursion)
-* [Import/Export](#importexport)
 
 ***
 
@@ -81,6 +81,7 @@ All listed types have built-in type checking macros that end with a question mar
 | `Number.isNaN(a)`                           | `(nan? a)`                         |
 | `typeof a === 'string'`                     | `(string? a)`                      |
 | `typeof a === 'number' && !Number.isNaN(a)` | `(number? a)`                      |
+| `typeof a === 'bigint'                      | `(bigint? a)`                      |
 | `typeof a === 'function'`                   | `(function? a)`                    |
 | `Array.isArray(a)`                          | `(list? a)`                        |
 | `a != null && a.constructor === RegExp`     | `(regex? a)`                       |
@@ -103,6 +104,7 @@ Sibilisp provides several type coercion macros:
 |---------------------|-----------------------|
 | `String(a)`         | `(as-string a)`       |
 | `Number(a)`         | `(as-number a)`       |
+| `BigInt(a)`         | `(as-bigint a)`       |
 | `Boolean(a)`        | `(as-boolean a)`      |
 | `Array.from(a)`     | `(as-list a)`         |
 
@@ -118,6 +120,8 @@ The `(error)` macro has a special variant, that allows to throw errors and inter
 
 
 ### Numbers
+
+Because the target language is JavaScript, Sibilisp supports the same numeric data types `Number` and `BigInt`.
 
 #### Comparison operators
 
@@ -706,6 +710,46 @@ compiles into a JavaScript `for-of` loop.
   (.log console (incr i)))
 ```
 
+## Recursion
+
+Sibilisp enables the use of tail end recursive functions with the `(loop)` and `(recur)` macro combination. `(loop)` declares a recursive block of code with the initial variables and `(recur)` specifies the places where recursion occurs. Under the hood, the transpiler uses a technique called "trampolining" to create a set of nested function calls and a single `while` loop out of the code it is fed with.
+
+```lisp
+(defun fact-of (x)
+  (loop ((current (as-bigint 1))
+         (steps x))
+    (if (<= steps 0)
+        current
+        (recur (* current (as-bigint steps)) 
+               (decf steps)))))
+
+(fact-of 5)     ; => 120n
+(fact-of 10000) ; => 28462596809...000n
+```
+
+## Import/Export
+
+Sibilant provides an `(include .. )` macro, which allows to include the contents of a file
+at compile time. It also has Node compatible `(require .. )` and `(export .. )` macros.
+
+Sibilisp adds to this the `(use .. )`, `(use-all .. )`, `(provide .. )` and `(provide-all .. )`
+macros which map to the ES2015/ES6 module system. This allows to include Sibilisp into a toolchain
+that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup](https://rollupjs.org/).
+
+The following table gives you a brief overview:
+
+| Sibilisp | JavaScript ES2015+ |
+|----------|--------------------|
+| `(use "path/to/file" _x_) | `import { _x_ } from "path/to/file.js";` |
+| `(use "path/to/file" (_x_ :as _y_))` | `import { _x_ as _y_ } from "path/to/file.js";` |
+| `(use-all "path/to/file" _x_)` | `import _x_ from "path/to/file.js";` |
+| `(use-all "path/to/file" :as _x_)` | `import * as _x_ from "path/to/file.js";` |
+| `(provide _x_) | `export _x_;` | 
+| `(provide-all _x_)` | `export default { _x_ }` |
+| `(provide-all (_x_ :as _y_))` | `export default { _y_: _x_ }` |
+
+
+
 # Custom types
 
 ### Tagged type constructors
@@ -798,57 +842,11 @@ A more idiomatic and concise version uses the `(match-sum)` macro (available sin
 (defun show-color-2 (color)
   (match-sum color ((:hsl (h s l) (+ "hsl(" h ", " s "%, " l "%)"))
                     (:rgb (r g b) (+ "rgb(" r ", " g ", " b ")"))
-                    (:hex (h) (+ "#" h))))
+                    (:hex (h) (+ "#" h)))))
 
 (show-color *main-color*) ; => "hsl(4, 80%, 50%)"
 ```
 
-# Import/Export
-
-Sibilant provides an `(include .. )` macro, which allows to include the contents of a file
-at compile time. It also has Node compatible `(require .. )` and `(export .. )` macros.
-
-Sibilisp widens the palette with `(use .. )`, `(use-all .. )`, `(provide .. )` and `(provide-all .. )`
-macros which map to the ES2015/ES6 module system. This allows to include Sibilisp into a toolchain
-that uses compatible bundlers like [Webpack](https://webpack.js.org/) or [Rollup](https://rollupjs.org/).
-
-#### Single named exports via `(provide .. )`
-```lisp
-(provide                           ; export const sayHelloTo = function () { return ... }; 
-  (defun say-hello-to (subject)
-    (+ "Hello, " subject)))
-```
-
-#### Single named imports with `(use .. )`
-```lisp
-(use "./hello"                     ; import { sayHelloTo } from "./hello.js";
-  say-hello-to)
-```
-
-*Renaming*  
-```lisp
-(use "./hello"                     ; import { sayHelloTo as sayHello } from "./hello.js";
-  (say-hello-to :as say-hello))
-```
-
-#### Default exports
-```lisp
-(provide-all                       ; export default { sayHelloTo };
-  say-hello-to)
-```
-
-*Renaming*  
-```lisp
-(provide-all                       ; export default { sayHello: sayHelloTo };
-  (say-hello-to :as sayHello))
-```
-
-#### Default imports
-```lisp
-(use-all "./hello" hello)          ; import hello from "./hello.js";
-
-(use-all "./hello" :as hello)      ; import * as hello from "./hello.js";
-```
 
 ------
 ![GitHub license](https://img.shields.io/npm/l/sibilisp?color=527A8F) ![NPM version](https://img.shields.io/npm/v/sibilisp?color=4f6376)
